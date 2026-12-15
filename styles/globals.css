@@ -5404,8 +5404,27 @@ a.store-about-contact-row:hover {
 
 .storefront-shell select.is-required-pending,
 .storefront-shell input.is-required-pending {
-  border-color: rgba(26, 149, 197, .72);
-  box-shadow: 0 0 0 3px rgba(34, 187, 219, .13);
+  border-color: rgba(220, 38, 38, .78);
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, .14);
+}
+
+.storefront-shell .form-input.is-invalid {
+  border-color: #dc2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, .14);
+}
+
+.storefront-shell .form-error-inline {
+  display: block;
+  margin-top: 5px;
+  color: #dc2626;
+  font-size: .75rem;
+  font-weight: 600;
+}
+
+.storefront-shell input[name="phone"].is-required-pending ~ .form-hint,
+.storefront-shell input[name="email"].is-required-pending ~ .form-hint {
+  color: #dc2626;
+  font-weight: 600;
 }
 
 .checkout-submit-wrap {
@@ -10296,3 +10315,102 @@ a.store-about-contact-row:hover {
   .store-hero .hero-banner-controls { left: 4px; right: 4px; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-banner-images .hero-banner-image { transition: none; } }
+
+/* Keep the journey section on the same deep-blue surface as the hero. */
+.storefront-shell .store-journey-stream {
+  background:
+    radial-gradient(circle at 88% 8%, rgba(76, 180, 255, 0.22), transparent 30%),
+    linear-gradient(145deg, #075985 0%, #0b4f82 48%, #173f83 100%);
+  border-color: rgba(155, 213, 255, 0.36);
+  box-shadow: 0 24px 70px rgba(4, 37, 72, 0.22);
+}
+.storefront-shell .store-journey-stream .home-section-kicker {
+  color: #dff6ff;
+  background: rgba(31, 120, 202, 0.42);
+  border-color: rgba(164, 222, 255, 0.48);
+}
+.storefront-shell .store-journey-stream .store-journey-copy h2,
+.storefront-shell .store-journey-stream .store-journey-copy h2 span {
+  color: #fff;
+  -webkit-text-fill-color: currentColor;
+}
+.storefront-shell .store-journey-stream .store-journey-copy h2 span {
+  color: #7ee7ff;
+}
+.storefront-shell .store-journey-stream .store-journey-intro {
+  color: #d6edff;
+  background: rgba(225, 244, 255, 0.12);
+  border-color: rgba(168, 220, 255, 0.7);
+}
+.storefront-shell .store-journey-stream .home-journey-rail-card {
+  background: rgba(5, 42, 78, 0.64);
+  border-color: rgba(139, 210, 255, 0.62);
+  box-shadow: 0 14px 36px rgba(2, 27, 58, 0.2);
+}
+.storefront-shell .store-journey-stream .home-journey-rail-card:hover,
+.storefront-shell .store-journey-stream .home-journey-rail-card:focus-visible {
+  background: rgba(9, 57, 101, 0.82);
+  border-color: #a8e1ff;
+  box-shadow: 0 18px 42px rgba(2, 28, 65, 0.3);
+}
+.storefront-shell .store-journey-stream .home-journey-rail-title { color: #fff; }
+.storefront-shell .store-journey-stream .home-journey-rail-blurb { color: #c9e4f8; }
+.storefront-shell .store-journey-stream .home-journey-rail-go { color: #7ee7ff; }
+.storefront-shell .store-journey-stream .home-journey-rail-watermark { color: rgba(183, 224, 255, 0.24); }
+.storefront-shell .store-journey-stream .home-journey-rail-icon {
+  background: linear-gradient(135deg, #1877d5, #24b9e8);
+  box-shadow: 0 8px 20px rgba(11, 183, 235, 0.3);
+}
+.storefront-shell .store-journey-stream .home-journey-rail-dot {
+  background: #65dfff;
+  border-color: #e8f9ff;
+  box-shadow: 0 0 0 4px rgba(142, 218, 255, 0.32);
+}
+.storefront-shell .store-journey-stream .home-journey-rail-line { background: rgba(175, 226, 255, 0.48); }
+
+/* Match the storefront's light content surface below the dark hero/about panels. */
+.storefront-shell .store-journey-stream {
+  background: linear-gradient(145deg, #f8fcff 0%, #eef7fd 100%);
+  border-color: #c9e1f1;
+  box-shadow: 0 24px 70px rgba(40, 105, 145, 0.08);
+}
+.storefront-shell .store-journey-stream .home-section-kicker {
+  color: #087ca8;
+  background: #e4f8ff;
+  border-color: #a8dfee;
+}
+.storefront-shell .store-journey-stream .store-journey-copy h2 { color: #153b56; }
+.storefront-shell .store-journey-stream .store-journey-copy h2 span {
+  color: #16b9df;
+  -webkit-text-fill-color: currentColor;
+}
+.storefront-shell .store-journey-stream .store-journey-intro {
+  color: #526f87;
+  background: #e8f1fb;
+  border-color: #9edbea;
+}
+.storefront-shell .store-journey-stream .home-journey-rail-card {
+  background: #fff;
+  border-color: #b8e1ed;
+  box-shadow: 0 14px 36px rgba(25, 77, 111, 0.08);
+}
+.storefront-shell .store-journey-stream .home-journey-rail-card:hover,
+.storefront-shell .store-journey-stream .home-journey-rail-card:focus-visible {
+  background: #f8fbff;
+  border-color: #69cfe8;
+  box-shadow: 0 18px 42px rgba(14, 165, 202, 0.12);
+}
+.storefront-shell .store-journey-stream .home-journey-rail-title { color: #153b56; }
+.storefront-shell .store-journey-stream .home-journey-rail-blurb { color: #5d7890; }
+.storefront-shell .store-journey-stream .home-journey-rail-go { color: #078db8; }
+.storefront-shell .store-journey-stream .home-journey-rail-watermark { color: #dbe7f6; }
+.storefront-shell .store-journey-stream .home-journey-rail-icon {
+  background: linear-gradient(135deg, #078fbe, #23c7e5);
+  box-shadow: 0 8px 20px rgba(14, 165, 202, 0.2);
+}
+.storefront-shell .store-journey-stream .home-journey-rail-dot {
+  background: #16b9df;
+  border-color: #fff;
+  box-shadow: 0 0 0 4px #dbe8fc;
+}
+.storefront-shell .store-journey-stream .home-journey-rail-line { background: #b7e1ed; }

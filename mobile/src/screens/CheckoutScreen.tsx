@@ -58,7 +58,9 @@ export function CheckoutScreen() {
       ...prev,
       name: prev.name || customer.name || '',
       email: prev.email || customer.email || '',
-      phone: prev.phone || customer.phone || '',
+      // Keep the phone field empty until the customer explicitly enters it.
+      // This prevents stale/test numbers from being carried into a new order.
+      phone: prev.phone,
     }));
   }, [customer]);
 

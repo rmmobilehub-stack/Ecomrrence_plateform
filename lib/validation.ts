@@ -39,6 +39,14 @@ export function phoneValidationMessage(value: string, required = true): string |
   return null;
 }
 
+export function countryPhoneValidationMessage(value: string, countryCode = 'PK'): string | null {
+  // Keep the country-specific rule on the server and client in one place.
+  const { getCountry } = require('./countries') as typeof import('./countries');
+  const country = getCountry(countryCode);
+  if (!String(value || '').trim()) return 'Enter your phone number';
+  return country.phonePattern.test(String(value).trim()) ? null : `Enter a valid ${country.name} number starting with ${country.dialCode}`;
+}
+
 export function contactValidationMessage(value: string): string | null {
   const trimmed = String(value || '').trim();
   if (!trimmed) return 'Enter a phone number or email';

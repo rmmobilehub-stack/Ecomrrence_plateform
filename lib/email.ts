@@ -1,4 +1,5 @@
 import nodemailer from 'nodemailer';
+import path from 'node:path';
 
 type SendEmailInput = {
   to: string;
@@ -21,10 +22,7 @@ function escapeHtml(value: string) {
 }
 
 function statusEmailHtml(input: SendEmailInput) {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, '') || '';
-  const logoUrl =
-    process.env.EMAIL_LOGO_URL?.trim() ||
-    (siteUrl ? `${siteUrl}/storefront/rm-mobile-hub-logo-generated.png` : '');
+  const logoUrl = process.env.EMAIL_LOGO_URL?.trim() || 'cid:rm-mobile-hub-logo';
   const brandName = input.brandName?.trim() || process.env.EMAIL_BRAND_NAME?.trim() || 'RM Mobile Hub';
   const body = escapeHtml(input.text).replace(/\n/g, '<br />');
   const logo = logoUrl
@@ -49,6 +47,7 @@ export async function sendCustomerEmail(input: SendEmailInput): Promise<SendEmai
   const pass = process.env.SMTP_PASSWORD?.replace(/\s+/g, '');
   const port = Number(process.env.SMTP_PORT || 587);
   const from = process.env.EMAIL_FROM?.trim();
+  const embedLogo = !process.env.EMAIL_LOGO_URL?.trim();
   if (!host || !user || !pass || !from || !Number.isFinite(port)) {
     return { sent: false, reason: 'email_not_configured' };
   }
@@ -69,6 +68,11 @@ export async function sendCustomerEmail(input: SendEmailInput): Promise<SendEmai
       subject: input.subject,
       text,
       html: statusEmailHtml(input),
+      attachments: embedLogo ? [{
+        filename: 'rm-mobile-hub-logo.png',
+        path: path.join(process.cwd(), 'public/storefront/rm-mobile-hub-logo-generated.png'),
+        cid: 'rm-mobile-hub-logo',
+      }] : undefined,
     });
     return { sent: true };
   } catch (error) {

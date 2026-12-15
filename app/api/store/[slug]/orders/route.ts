@@ -7,6 +7,7 @@ import { formatMoney } from '@/lib/currency';
 import { buildStatusNotifyMessage } from '@/lib/customer-notify';
 import { sendCustomerEmail } from '@/lib/email';
 import { getCustomerSessionFromRequest } from '@/lib/customer-auth';
+import { getCountry } from '@/lib/countries';
 
 export async function POST(req: NextRequest, { params }: { params: { slug: string } }) {
   try {
@@ -20,6 +21,16 @@ export async function POST(req: NextRequest, { params }: { params: { slug: strin
     // Validate required customer fields
     if (!customer?.name || !customer?.phone || !customer?.email || !customer?.address || !customer?.city || !customer?.country) {
       return NextResponse.json({ error: 'All customer details required' }, { status: 400 });
+    }
+    const country = getCountry(String(customer.country));
+    if (country.code !== String(customer.country)) {
+      return NextResponse.json({ error: 'Select a valid delivery country' }, { status: 400 });
+    }
+    if (!country.phonePattern.test(String(customer.phone).trim())) {
+      return NextResponse.json({ error: `Enter a valid ${country.name} phone number starting with ${country.dialCode}` }, { status: 400 });
+    }
+    if (!country.cities.includes(String(customer.city))) {
+      return NextResponse.json({ error: `Select a valid city in ${country.name}` }, { status: 400 });
     }
 
     if (!items || items.length === 0) {
