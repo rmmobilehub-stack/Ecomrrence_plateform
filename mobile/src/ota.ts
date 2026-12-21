@@ -53,23 +53,23 @@ export function watchForOtaUpdates() {
   return () => listener.remove();
 }
 
-async function checkForOtaUpdate(): Promise<void> {
+export async function checkForOtaUpdate(): Promise<boolean> {
 
   try {
     const response = await fetch(`${API_BASE_URL.replace(/\/$/, '')}/api/mobile/ota`, {
       headers: { Accept: 'application/json' },
     });
-    if (!response.ok) return;
+    if (!response.ok) return false;
 
     const manifest = (await response.json()) as OtaManifest;
     const platformKey = Platform.OS === 'ios' ? 'ios' : 'android';
     const update = manifest[platformKey];
-    if (!update?.url || !Number.isFinite(update.version)) return;
+    if (!update?.url || !Number.isFinite(update.version)) return false;
 
     const url = platformKey === 'android' ? androidBundleUrl(update) : resolveUrl(update.url);
-    if (!url) return;
+    if (!url) return false;
     const currentVersion = await hotUpdate.getCurrentVersion();
-    if (update.version <= currentVersion) return;
+    if (update.version <= currentVersion) return false;
 
     await hotUpdate.downloadBundleUri(ReactNativeBlobUtil, url, update.version, {
       // Android default looks for *.bundle (index.android.bundle); iOS needs .jsbundle
@@ -85,7 +85,21 @@ async function checkForOtaUpdate(): Promise<void> {
         console.warn('[ota] update failed', message);
       },
     });
+    return true;
   } catch (error) {
     console.warn('[ota] check failed', error);
+    return false;
+  }
+}
+
+export async function getOtaUpdateStatus() {
+  try {
+    const response = await fetch(`${API_BASE_URL.replace(/\/$/, '')}/api/mobile/ota`, { headers: { Accept: 'application/json' } });
+    const manifest = (await response.json()) as OtaManifest;
+    const latest = manifest.android?.version || 0;
+    const current = await hotUpdate.getCurrentVersion();
+    return { latest, current, available: latest > current };
+  } catch {
+    return { latest: 0, current: 0, available: false };
   }
 }

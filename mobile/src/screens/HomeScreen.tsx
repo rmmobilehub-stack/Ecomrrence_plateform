@@ -86,12 +86,12 @@ export function HomeScreen() {
     { title: 'Charge without the clutter.', action: 'Explore charging', screen: 'Shop', art: require('../assets/hero-wireless.jpg') },
   ] as const;
   const [active, setActive] = useState(0);
-  const [paused, setPaused] = useState(true);
+  const [paused, setPaused] = useState(false);
   const focused = useIsFocused();
   const slide = slides[active];
   useEffect(() => {
     let mounted = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (mounted) setPaused(value); });
+    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (mounted && value) setPaused(true); });
     const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setPaused);
     return () => { mounted = false; sub.remove(); };
   }, []);
@@ -373,7 +373,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(126, 200, 255, 0.22)',
   },
-  productThumb: { width: '100%', height: 110, borderRadius: 12, backgroundColor: '#08182F' },
+  productThumb: { width: '100%', height: 110, borderRadius: 12, backgroundColor: '#F4FAFF' },
   productName: { color: '#F4F8FF', fontWeight: '700', fontSize: 13, marginTop: 8, minHeight: 34 },
   productPrice: { color: '#8EC8FF', fontWeight: '800', fontSize: 13, marginTop: 4 },
   productCompareRow: { flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 1 },
