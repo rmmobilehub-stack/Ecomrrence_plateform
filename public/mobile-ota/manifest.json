@@ -1,9 +1,9 @@
 {
   "android": {
-    "version": 11,
-    "url": "/mobile-ota/android-v11.zip",
-    "notes": "Use full-cover hero artwork so mobile banner matches web composition",
-    "publishedAt": "2026-12-21T17:46:51.752Z"
+    "version": 12,
+    "url": "/mobile-ota/android-v12.zip",
+    "notes": "Final hero banner cover layout with no internal blank space",
+    "publishedAt": "2026-12-21T17:53:28.160Z"
   },
   "ios": {
     "version": 0,

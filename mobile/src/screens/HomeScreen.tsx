@@ -6,6 +6,7 @@ import {
   ActivityIndicator,
   AccessibilityInfo,
   Image,
+  ImageBackground,
   Pressable,
   StatusBar,
   StyleSheet,
@@ -129,7 +130,7 @@ export function HomeScreen() {
         {loading && <ActivityIndicator accessibilityLabel="Loading home" color={colors.accent} />}
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator>
           <View style={styles.hero}>
-            <Image source={slide.art} style={styles.heroImage} />
+            <ImageBackground source={slide.art} style={styles.heroImage} resizeMode="cover" imageStyle={styles.heroImageArtwork} />
             <View style={styles.heroShade} />
             <View style={styles.heroCopy}>
               <Text style={styles.heroLabel}>{store?.name || 'RM Mobile Hub'}</Text>
@@ -316,7 +317,8 @@ const styles = StyleSheet.create({
   // Keep every slide at one predictable mobile height; the old minHeight let
   // absolute artwork stretch into a very tall cropped banner on some devices.
   hero: { marginHorizontal: 16, height: 380, borderRadius: 22, overflow: 'hidden', backgroundColor: '#061D34', position: 'relative' },
-  heroImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%', resizeMode: 'cover', backgroundColor: '#061D34' },
+  heroImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%', backgroundColor: '#061D34' },
+  heroImageArtwork: { resizeMode: 'cover' },
   heroShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(4, 22, 43, 0.54)' },
   heroCopy: { position: 'absolute', right: 20, bottom: 56, left: 20, gap: 8, paddingTop: 22 },
   heroLabel: { color: '#87EAFF', fontSize: 13, fontWeight: '700' },
