@@ -133,8 +133,6 @@ export function HomeScreen() {
             <ImageBackground source={slide.art} style={styles.heroImage} resizeMode="cover" imageStyle={styles.heroImageArtwork} />
             <View style={styles.heroShade} />
             <View style={styles.heroCopy}>
-              <Text style={styles.heroLabel}>{store?.name || 'RM Mobile Hub'}</Text>
-              <Text style={styles.headline}>{slide.title}</Text>
               <Pressable accessibilityRole="button" onPress={() => navigation.navigate(slide.screen)} style={[styles.primaryBtn, { backgroundColor: colors.accent }]}>
                 <Text style={styles.primaryText}>{slide.action} →</Text>
               </Pressable>
@@ -320,7 +318,7 @@ const styles = StyleSheet.create({
   heroImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%', backgroundColor: '#061D34' },
   heroImageArtwork: { resizeMode: 'cover' },
   heroShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(4, 22, 43, 0.54)' },
-  heroCopy: { position: 'absolute', right: 20, bottom: 56, left: 20, gap: 8, paddingTop: 22 },
+  heroCopy: { position: 'absolute', right: 18, bottom: 58, alignItems: 'flex-end' },
   heroLabel: { color: '#87EAFF', fontSize: 13, fontWeight: '700' },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingBottom: 8 },
   control: { flex: 1, maxWidth: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
