@@ -23,7 +23,10 @@ function escapeHtml(value: string) {
 
 function statusEmailHtml(input: SendEmailInput) {
   // Use the inline CID logo by default so Gmail does not depend on an external image URL.
-  const logoUrl = 'cid:rm-mobile-hub-logo';
+  // Gmail requires the Content-ID in the HTML to match the inline MIME part
+  // exactly. Keep a domain-style CID so clients do not treat the logo as a
+  // downloadable attachment.
+  const logoUrl = 'cid:rm-mobile-hub-logo@rmmobilehub';
   const brandName = input.brandName?.trim() || process.env.EMAIL_BRAND_NAME?.trim() || 'RM Mobile Hub';
   const body = escapeHtml(input.text).replace(/\n/g, '<br />');
   const logo = logoUrl
@@ -72,7 +75,8 @@ export async function sendCustomerEmail(input: SendEmailInput): Promise<SendEmai
       attachments: embedLogo ? [{
         filename: 'rm-mobile-hub-logo.png',
         path: path.join(process.cwd(), 'public/storefront/rm-mobile-hub-logo-generated.png'),
-        cid: 'rm-mobile-hub-logo',
+        cid: 'rm-mobile-hub-logo@rmmobilehub',
+        contentDisposition: 'inline',
       }] : undefined,
     });
     return { sent: true };
