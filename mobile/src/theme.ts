@@ -1,4 +1,4 @@
-/** App palettes — dark navy (default) + sky-blue light (website classic-blue). */
+/** App palettes — optional dark navy + sky-blue light (default) (website classic-blue). */
 
 export type ThemeMode = 'dark' | 'light';
 
@@ -52,22 +52,22 @@ export const darkColors: ThemeColors = {
 
 /** Sky / cyan light — matches website classic-blue storefront. */
 export const lightColors: ThemeColors = {
-  bg: '#EDF8FD',
+  bg: '#F4FAFF',
   card: '#FFFFFF',
   cardBorder: '#D9EAF5',
   ink: '#12384E',
   muted: '#587185',
   line: '#D9EAF5',
-  accent: '#0284C7',
-  accentSoft: '#0EA5E9',
+  accent: '#2563EB',
+  accentSoft: '#036D98',
   success: '#178158',
   danger: '#DC2626',
   whatsapp: '#128C7E',
   tabBar: '#FFFFFF',
-  tabInactive: '#88A0B3',
+  tabInactive: '#537086',
   tabActive: '#0369A1',
-  fab: '#0284C7',
-  fabActive: '#0EA5E9',
+  fab: '#2563EB',
+  fabActive: '#036D98',
   headerIcon: '#0369A1',
   headerBtnBg: 'rgba(255, 255, 255, 0.92)',
   headerBtnBorder: '#B9DCEC',
@@ -78,7 +78,7 @@ export const lightColors: ThemeColors = {
 export const palettes = { dark: darkColors, light: lightColors } as const;
 
 /** Default export kept for legacy imports — prefer useAppTheme().colors */
-export const colors = darkColors;
+export const colors = lightColors;
 
 export const radius = 16;
 export const space = 16;

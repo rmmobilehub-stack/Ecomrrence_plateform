@@ -63,16 +63,31 @@ export default function CheckoutPage({ params }: { params: { storeSlug: string }
   const applyCoupon = async () => { if (saving) return; setCouponError(''); setCoupon(null); const response = await fetch(`/api/store/${params.storeSlug}/discounts/${encodeURIComponent(couponInput.trim())}`); const data = await response.json(); if (!response.ok) { setCouponError(data.error ?? 'Could not apply coupon'); return; } if (subtotal < data.discount.minOrderAmount) { setCouponError(`This code requires a ${money(data.discount.minOrderAmount)} minimum order.`); return; } setCoupon(data.discount); };
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!items.length) return;
+    if (saving || !items.length) return;
     if (form.name.trim().length < 2) { setError('Enter your full name'); return; }
     if (phoneError || countryPhoneError) { setError(phoneError || countryPhoneError || 'Enter a valid phone number'); return; }
     if (emailError) { setError(emailError); return; }
     if (!requiredFieldsComplete) { setError('Complete the required delivery details first.'); return; }
     setSaving(true);
     setError('');
-    const response = await fetch(`/api/store/${params.storeSlug}/orders`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customer: form, items, couponCode: coupon?.code }) });
-    const data = await response.json();
-    if (!response.ok) { setError(data.error ?? 'Could not place order'); setSaving(false); return; }
+    let data;
+    try {
+      const response = await fetch(`/api/store/${params.storeSlug}/orders`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ customer: form, items, couponCode: coupon?.code }),
+      });
+      data = await response.json();
+      if (!response.ok || !data?.order) {
+        setError(data?.error || 'Could not confirm your order. Check your order history before retrying.');
+        setSaving(false);
+        return;
+      }
+    } catch {
+      setError('Connection lost. Check your order history before trying again.');
+      setSaving(false);
+      return;
+    }
     clear();
     sessionStorage.setItem(`shopsaas-order-${params.storeSlug}`, JSON.stringify({ ...data.order, whatsappNumber: data.whatsappNumber, storeName: data.storeName, currency: data.currency || currency }));
     router.push(storefrontPath(params.storeSlug, 'order-confirmed'));

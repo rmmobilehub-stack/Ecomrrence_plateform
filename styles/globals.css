@@ -8204,7 +8204,7 @@ a.store-about-contact-row:hover {
   color: #14384f;
 }
 
-.repair-issue-card > span {
+.issue-select span {
   color: #6d8a9d;
   font-size: 0.8rem;
 }
@@ -10414,3 +10414,246 @@ a.store-about-contact-row:hover {
   box-shadow: 0 0 0 4px #dbe8fc;
 }
 .storefront-shell .store-journey-stream .home-journey-rail-line { background: #b7e1ed; }
+/* Store homepage */
+.hub-home { padding-bottom:32px; }
+.hub-banner, .care-photo {
+  position:relative; isolation:isolate; overflow:hidden; background:var(--hub-navy); color:white;
+}
+.hub-banner {
+  display:grid; align-content:center; min-height:clamp(530px,42vw,650px);
+  padding:48px max(5%, (100% - 1320px)/2) 96px;
+}
+.hub-banner img, .hub-services img {
+  position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:-2;
+}
+.hub-banner img { opacity:0; }
+.hub-banner img.shown { opacity:1; }
+.hub-banner::before, .care-photo::before {
+  content:""; position:absolute; inset:0; z-index:-1;
+  background:linear-gradient(90deg,var(--hub-navy) 4%,#061d34ed 27%,#061d3444 53%,transparent 75%);
+}
+.hub-copy { width:46%; max-width:610px; }
+.hub-copy > span {
+  display:flex; align-items:center; gap:12px; color:var(--hub-cyan); font-size:12px;
+  font-weight:700; letter-spacing:.17em; text-transform:uppercase;
+}
+.hub-copy > span::before { content:""; width:34px; height:2px; background:currentColor; }
+.hub-banner .hub-copy h1 {
+  margin:20px 0 16px; font-size:clamp(42px,4.7vw,76px); line-height:1.04;
+  letter-spacing:-.05em; color:white; text-wrap:balance;
+}
+.hub-copy em { font-style:normal; color:var(--hub-cyan); }
+.hub-banner .hub-copy p { color:#eefaff; font-size:clamp(16px,1.3vw,19px); line-height:1.6; max-width:480px; margin:0; }
+.hub-copy a {
+  display:inline-flex; align-items:center; gap:20px; margin-top:26px; padding:16px 24px;
+  border-radius:12px; color:white; background:var(--hub-action); font-size:15px; font-weight:700;
+}
+.hub-copy a:hover { filter:brightness(1.08); }
+.hub-controls { position:absolute; bottom:26px; left:max(5%, (100% - 1320px)/2); display:flex; align-items:center; gap:4px; }
+.hub-controls button {
+  display:grid; place-items:center; width:38px; height:38px; color:white; cursor:pointer;
+  background:#11436a88; border:1px solid #ffffff55; border-radius:50%; padding:0;
+}
+.hub-controls button[aria-current] { background:none; border:none; width:26px; }
+.hub-controls button[aria-current]::before { content:""; width:100%; height:4px; background:#ffffff60; border-radius:4px; }
+.hub-controls button[aria-current=true]::before, .hub-controls button[aria-current]:hover::before { background:var(--hub-cyan); }
+.hub-controls button:hover { border-color:white; }
+.hub-controls button:first-child { margin-right:10px; }
+.hub-controls button:last-child { margin-left:6px; }
+.hub-controls button:nth-last-child(2) { margin-left:10px; }
+.hub-care, .storefront-shell .hub-home :is(.featured-section,.store-about-modern,.store-journey-stream) {
+  width:min(90%,1320px); margin:clamp(38px,5vw,76px) auto; border-radius:22px;
+}
+@media(prefers-reduced-motion:no-preference){
+  .hub-banner img { transition:opacity .6s; }
+  .hub-services img { transition:transform .4s; }
+  .hub-services a:hover img { transform:scale(1.05); }
+}
+.storefront-shell .hub-home :is(.featured-section,.store-journey-stream) {
+  padding:0; background:none; box-shadow:none; border:none;
+}
+.hub-home .title-with-underline::after, .hub-home .product-card-kicker { display:none; }
+.storefront-shell .hub-home .featured-section .product-card { background:white; border:1px solid #dfe8f1; border-radius:18px; box-shadow:0 6px 20px #16375008; }
+@media(max-width:760px){
+  .hub-banner { padding:32px 5% 62vw; min-height:0; }
+  .hub-banner img { inset:auto 0 0; height:68vw; object-position:right; }
+  .hub-banner::before { background:linear-gradient(0deg,#061d34cc,transparent 17vw,transparent 41vw,var(--hub-navy) 67vw); }
+  .hub-copy { width:100%; }
+  .hub-banner .hub-copy h1 { font-size:clamp(34px,9vw,48px); margin:14px 0; }
+  .hub-banner .hub-copy p { font-size:15px; }
+  .hub-copy a { margin-top:18px; padding:14px 18px; }
+  .hub-controls { bottom:12px; }
+
+}
+.hub-home .store-about-modern .store-about-modern-shade {
+  background:linear-gradient(90deg,#081d33fc 0%,#092039e8 41%,#08234033 85%) !important;
+}
+@media(max-width:760px){
+  .hub-copy { min-height:280px; }
+  .hub-home .store-about-modern .store-about-modern-shade { background:#092039db !important; }
+  .hub-home .featured-section .featured-products-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:12px;
+  }
+  .hub-home .featured-products-grid .product-card { min-width:0; }
+  .hub-home .featured-products-grid .product-card-media { aspect-ratio:1; height:auto; }
+  .hub-home .featured-products-grid .product-card-body { padding:10px; }
+  .hub-home .featured-products-grid .product-card-name { font-size:13px; line-height:1.35; min-height:3.9em; }
+  .hub-home .featured-products-grid .product-card-price { flex-wrap:wrap; gap:4px; }
+  .hub-home .featured-products-grid .product-card-footer { padding:0 8px 10px; }
+  .hub-home .featured-products-grid .quick-add-btn { font-size:12px; padding:8px 4px; gap:4px; min-height:40px; }
+}
+
+/* Shared palette for the main storefront */
+.storefront-shell {
+  --hub-navy:#061d34;
+  --hub-ink:#113b57;
+  --hub-muted:#476174;
+  --hub-cyan:#75e6ff;
+  --hub-teal:#036d98;
+  --hub-line:#d9e6ec;
+  --hub-action:linear-gradient(135deg,var(--store-accent),var(--store-accent-secondary));
+}
+.storefront-shell[data-hub] {
+  --store-rail:min(90%,1320px);
+}
+.storefront-shell[data-hub] .product-card-kicker { display:none; }
+.hub-care { margin-top:clamp(32px,3.6vw,54px); }
+.hub-care h2,.storefront-shell[data-hub] .hub-home :is(.featured-section,.store-journey-header) h2 {
+  font:700 clamp(28px,3vw,42px)/1.12 var(--font-store-display),sans-serif;
+  letter-spacing:-.04em; margin:0; padding:0; color:var(--hub-ink);
+}
+.hub-care h2 span { color:var(--hub-teal); }
+.hub-services { display:grid; grid-template-columns:repeat(2,1fr); gap:24px; margin-top:24px; }
+.hub-services a { display:flex; flex-direction:column; overflow:hidden; background:white; border-radius:22px; border:1px solid var(--hub-line); box-shadow:0 10px 26px #061d3408; }
+.care-photo { display:grid; align-content:center; justify-items:start; gap:20px; min-height:clamp(200px,17vw,262px); padding:6%; }
+.care-photo img { object-position:right center; }
+.care-photo::before { background:linear-gradient(90deg,var(--hub-navy),#061d34aa 42%,transparent 78%); }
+.care-photo span,.care-detail strong,.hub-benefits a { display:flex; align-items:center; gap:10px; }
+.care-photo span { color:var(--hub-cyan); text-transform:uppercase; letter-spacing:.12em; font-size:12px; font-weight:700; }
+.care-photo h3 { color:white; max-width:56%; font-size:clamp(26px,2.55vw,40px); line-height:1.08; letter-spacing:-.035em; text-wrap:balance; margin:0; }
+.care-detail { flex:1; display:flex; align-items:center; justify-content:space-between; gap:18px; padding:22px 6%; }
+.care-detail p { margin:0; font-size:15px; line-height:1.45; color:var(--hub-muted); max-width:300px; }
+.care-detail strong { white-space:nowrap; font-size:14px; padding:13px 16px; border-radius:12px; color:white; background:var(--hub-action); }
+.hub-services a:is(:hover,:focus-visible) strong { background:var(--hub-cyan); color:var(--hub-navy); }
+.hub-benefits { display:flex; justify-content:space-around; gap:20px; width:min(90%,1320px); margin:auto; padding:26px 0; border-block:1px solid var(--hub-line); }
+.hub-benefits a { color:var(--hub-ink); font-weight:600; }
+.hub-benefits svg,.hub-benefits a:hover { color:var(--hub-teal); }
+@media(max-width:1050px){
+  .care-detail { flex-direction:column; align-items:start; }
+}
+@media(max-width:760px){
+  .hub-services { grid-template-columns:1fr; gap:18px; margin-top:18px; }
+  .care-photo { min-height:176px; gap:14px; }
+  .care-detail { padding:16px 6%; gap:12px; }
+  .care-detail strong { padding:0; background:none; color:var(--hub-teal); }
+  .hub-benefits { flex-direction:column; }
+}
+.storefront-shell[data-hub] .store-footer { padding-bottom:80px; }
+
+/* Customer service flows */
+.service-steps {
+  display:flex; position:sticky; top:72px; z-index:10; margin:18px auto; padding:6px;
+  background:white; border:1px solid var(--hub-line); border-radius:18px;
+  box-shadow:0 5px 18px #061d3410;
+}
+.service-steps button {
+  flex:1; display:flex; align-items:center; justify-content:center; gap:10px;
+  min-height:44px; font:inherit; font-weight:650; font-size:15px; cursor:pointer;
+  background:none; border:0; border-radius:12px; color:var(--hub-teal);
+}
+.service-steps span {
+  display:grid; place-items:center; width:24px; height:24px; border-radius:50%;
+  background:#e4f6ff; color:var(--hub-navy); font-size:13px;
+}
+.service-steps button:disabled { cursor:default; color:#617586; }
+.service-steps button[aria-current] { background:var(--hub-action); color:white; }
+.service-steps button[aria-current] span { background:var(--hub-cyan); }
+.service-steps button:not(:disabled):not([aria-current]):hover { background:#eefaff; }
+.repair-one-page :is(.repair-panel,.repair-confirm-score-side) { scroll-margin-top:154px; min-width:0; }
+.repair-one-page .repair-one-page-form { grid-template-columns:minmax(0,1fr); }
+.repair-page .repair-panel + .repair-panel { margin-top:20px; }
+.repair-page .repair-one-page-form .repair-panel { margin:0; }
+.repair-page .repair-panel-head { margin-bottom:20px; }
+.repair-page .repair-panel-sub,.repair-page .device-condition-hint,
+.repair-page .device-choice-chip small,.repair-page .issue-select span { color:var(--hub-muted); }
+.repair-page .device-condition-label { color:var(--hub-navy); font-size:13px; }
+.issue-select {
+  display:grid; gap:5px; font:inherit; text-align:left; background:none; border:none;
+  padding:0; cursor:pointer; min-height:44px;
+}
+.repair-page :is(.device-choice-chip,.repair-model-card,.repair-color-card,.repair-sim-card,.repair-issue-card,button.repair-brand-card,.device-check) {
+  cursor:pointer; border:1px solid var(--hub-line); background:white;
+  transition:background .18s,border-color .18s,box-shadow .18s;
+}
+.repair-page :is(button[aria-pressed],.repair-issue-card,.device-check):hover {
+  border-color:#54abcc; background:#f4fbff;
+}
+.repair-page :is(button[aria-pressed=true],.repair-issue-card.is-selected,.device-check:has(input:checked)) {
+  background:#e1f6ff; border-color:var(--hub-teal); box-shadow:0 0 0 1px var(--hub-teal);
+}
+.repair-page :is(.form-input,.form-select) { min-height:46px; border-radius:12px; border-color:#ccdee9; }
+.repair-page :is(button,a,input,textarea,select):focus-visible { outline:3px solid #39a4cb; outline-offset:3px; }
+.repair-page .repair-confirm-dialog { overflow-wrap:anywhere; }
+.repair-page .repair-confirm-icon { background:#e1f6ff; color:var(--hub-teal); }
+.repair-page .repair-success {
+  margin:clamp(32px,8vw,100px) auto; max-width:640px; gap:18px; background:white;
+  border:1px solid var(--hub-line); border-radius:24px; line-height:1.6;
+}
+.repair-success > svg { width:64px; height:64px; padding:12px; border-radius:50%; background:#dcfbef; }
+@media(max-width:760px){
+  .service-steps { top:60px; margin:12px auto; padding:4px; }
+  .service-steps button { flex-direction:column; font-size:12px; gap:4px; padding:6px 0; }
+  .service-steps span { width:21px; height:21px; font-size:12px; }
+  .repair-page .phone-check-hero-art { display:none; }
+  .repair-page .phone-check-hero { min-height:0; padding:22px 18px; }
+  .repair-page .repair-panel { padding:16px; }
+  .repair-page :is(.form-input,.form-select) { font-size:16px; min-width:0; }
+  .repair-page :is(.device-choice-row,.device-check-row.is-parts,.device-condition-grid) {
+    grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px;
+  }
+  .repair-page :is(.device-choice-chip,.device-check) { padding:10px; min-height:46px; }
+  .repair-page .device-choice-chip:last-child:nth-child(odd) { grid-column:1 / -1; }
+  .repair-page .device-condition-field { min-width:0; }
+}
+.account-service-links {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin-bottom:20px;
+}
+.account-service-links a {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  padding:16px 10px; background:var(--hub-action); color:white; font-weight:650;
+  border-radius:14px; text-align:center;
+}
+.account-service-links a:is(:hover,:focus-visible) { background:var(--hub-cyan); color:var(--hub-ink); }
+.storefront-shell[data-hub] .customer-avatar { background:var(--hub-action); color:white; }
+.customer-account-identity,.customer-account-identity > div { min-width:0; overflow-wrap:anywhere; }
+@media(max-width:600px){
+  .account-service-links a { flex-direction:column; font-size:14px; }
+  .repair-page .repair-model-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+  .repair-page .repair-model-card { padding:8px 4px; min-width:0; }
+  .repair-page .repair-model-card img { height:90px; padding:6px 2px; }
+  .repair-page .repair-model-card strong { white-space:normal; }
+}
+
+/* Shared customer actions and order surfaces */
+.storefront-shell[data-hub] :is(.btn-primary,.quick-add-btn,.customer-auth-tabs button.is-active) {
+  background:var(--hub-action); color:white; border-color:transparent;
+  box-shadow:0 4px 12px #2563eb17;
+}
+.storefront-shell[data-hub] :is(.btn-primary,.quick-add-btn,.account-service-links a):hover:not(:disabled) {
+  filter:brightness(.94);
+}
+.storefront-shell[data-hub] :is(.store-about-modern-actions,.store-journey-cta) .btn-secondary {
+  color:var(--hub-ink); background:white; border-color:white;
+}
+.storefront-shell[data-hub] :is(.order-summary,.checkout-grid .form-panel,.order-success,.customer-history-card,.repair-panel) {
+  background:white; border:1px solid var(--hub-line); border-radius:20px; color:var(--hub-ink);
+  box-shadow:0 8px 24px #061d3409;
+}
+.storefront-shell[data-hub] .checkout-grid :is(.form-input,.btn) { border-radius:12px; min-height:44px; }
+.storefront-shell[data-hub] .checkout-grid > * { min-width:0; }
+.storefront-shell[data-hub] .order-summary-row span:first-child { overflow-wrap:anywhere; }
+.storefront-shell[data-hub] .order-success { overflow-wrap:anywhere; }
+@media(max-width:640px){
+  .storefront-shell[data-hub] .checkout-grid .grid-2 { grid-template-columns:minmax(0,1fr); }
+  .storefront-shell[data-hub] .checkout-grid .form-input { font-size:16px; min-width:0; }
+}

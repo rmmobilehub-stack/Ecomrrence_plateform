@@ -1,3 +1,5 @@
+import { COUNTRIES, DEFAULT_COUNTRY, getCountry } from '../../../lib/countries';
+import { SelectField } from '../components/SelectField';
 import { Text } from '../components/AppText';
 import { KeyboardScrollView as ScrollView } from '../components/KeyboardScrollView';
 import { useEffect, useMemo, useState } from 'react';
@@ -34,7 +36,7 @@ export function CheckoutScreen() {
     email: '',
     address: '',
     city: '',
-    country: '',
+    country: DEFAULT_COUNTRY,
     notes: '',
   });
   const [couponInput, setCouponInput] = useState('');
@@ -76,7 +78,9 @@ export function CheckoutScreen() {
   const deliveryFee = calculateDeliveryFee(store?.deliveryFee, store?.freeDeliveryThreshold, amountAfterCoupon);
   const total = amountAfterCoupon + deliveryFee;
   const money = (amount: number) => formatMoney(amount, store?.currency || currency);
-  const phoneError = phoneValidationMessage(form.phone, true);
+  const country = getCountry(form.country);
+  const phoneError = phoneValidationMessage(form.phone, true) ||
+    (country.phonePattern.test(form.phone.trim()) ? null : `Enter a valid number for ${country.name} (${country.dialCode}).`);
   const emailError = emailValidationMessage(form.email);
   const requiredComplete =
     [form.name, form.address, form.city, form.country].every(value => value.trim().length > 0) &&
@@ -154,13 +158,19 @@ export function CheckoutScreen() {
       <KeyboardAvoidingView behavior={undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={styles.pad} keyboardShouldPersistTaps="handled">
           <Title>Checkout</Title>
-          <Field label="Full name *" value={form.name} onChangeText={value => setField('name', value)} />
+          <SelectField label="Country *" placeholder="Select country" value={form.country}
+            options={COUNTRIES.map(entry => ({ id: entry.code, label: `${entry.name} (${entry.dialCode})` }))}
+            onChange={code => {
+              if (code !== form.country) setForm(prev => ({ ...prev, country: code, phone: '', city: '' }));
+            }} />
+          <Field label="Full name *"  value={form.name} onChangeText={value => setField('name', value)} />
           <Field
             label="Phone *"
             value={form.phone}
             onChangeText={value => setField('phone', value)}
             keyboardType="phone-pad"
           />
+          {form.phone && phoneError ? <ErrorText>{phoneError}</ErrorText> : null}
           <Field
             label="Email *"
             value={form.email}
@@ -169,8 +179,9 @@ export function CheckoutScreen() {
             autoCapitalize="none"
           />
           <Field label="Address *" value={form.address} onChangeText={value => setField('address', value)} />
-          <Field label="City *" value={form.city} onChangeText={value => setField('city', value)} />
-          <Field label="Country *" value={form.country} onChangeText={value => setField('country', value)} />
+          <SelectField label="City *" placeholder="Select delivery city" value={form.city}
+            options={country.cities.map(city => ({ id: city, label: city }))}
+            onChange={value => setField('city', value)} />
           <Field label="Order notes" value={form.notes} onChangeText={value => setField('notes', value)} multiline />
           <Card>
             <Text style={[styles.summaryTitle, { color: colors.ink }]}>Your order</Text>

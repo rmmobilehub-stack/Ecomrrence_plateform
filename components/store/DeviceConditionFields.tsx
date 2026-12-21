@@ -53,6 +53,7 @@ export default function DeviceConditionFields({
             <button
               key={option.id}
               type="button"
+              aria-pressed={value.ptaStatus === option.id}
               className={`device-choice-chip ${value.ptaStatus === option.id ? 'is-selected' : ''}`}
               onClick={() => onChange({ ...value, ptaStatus: option.id as PtaStatus })}
             >
@@ -64,12 +65,13 @@ export default function DeviceConditionFields({
       </div>
 
       <div className="device-condition-block">
-        <p className="device-condition-label">Screen inside</p>
+        <p className="device-condition-label">Screen condition</p>
         <div className="device-choice-row">
           {SCREEN_CONDITION_OPTIONS.map((option) => (
             <button
               key={option.id}
               type="button"
+              aria-pressed={value.screenCondition === option.id}
               className={`device-choice-chip ${value.screenCondition === option.id ? 'is-selected' : ''}`}
               onClick={() => onChange({ ...value, screenCondition: option.id as ScreenCondition })}
             >
@@ -80,12 +82,13 @@ export default function DeviceConditionFields({
       </div>
 
       <div className="device-condition-block">
-        <p className="device-condition-label">Body</p>
+        <p className="device-condition-label">Body condition</p>
         <div className="device-choice-row is-four">
           {BODY_FLAG_OPTIONS.map((option) => (
             <button
               key={option.id}
               type="button"
+              aria-pressed={value.bodyFlags.includes(option.id)}
               className={`device-choice-chip ${value.bodyFlags.includes(option.id) ? 'is-selected' : ''}`}
               onClick={() =>
                 onChange({ ...value, bodyFlags: toggleBodyFlag(value.bodyFlags, option.id as BodyFlag) })
@@ -98,7 +101,7 @@ export default function DeviceConditionFields({
       </div>
 
       <div className="device-condition-block">
-        <p className="device-condition-label">Any part changed?</p>
+        <p className="device-condition-label">Replaced parts</p>
         <div className="device-check-row is-parts">
           {PARTS_CHANGED_OPTIONS.map((option) => (
             <label key={option.id} className="device-check">

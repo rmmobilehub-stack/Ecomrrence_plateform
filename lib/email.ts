@@ -22,7 +22,8 @@ function escapeHtml(value: string) {
 }
 
 function statusEmailHtml(input: SendEmailInput) {
-  const logoUrl = process.env.EMAIL_LOGO_URL?.trim() || 'cid:rm-mobile-hub-logo';
+  // Use the inline CID logo by default so Gmail does not depend on an external image URL.
+  const logoUrl = 'cid:rm-mobile-hub-logo';
   const brandName = input.brandName?.trim() || process.env.EMAIL_BRAND_NAME?.trim() || 'RM Mobile Hub';
   const body = escapeHtml(input.text).replace(/\n/g, '<br />');
   const logo = logoUrl
@@ -47,7 +48,7 @@ export async function sendCustomerEmail(input: SendEmailInput): Promise<SendEmai
   const pass = process.env.SMTP_PASSWORD?.replace(/\s+/g, '');
   const port = Number(process.env.SMTP_PORT || 587);
   const from = process.env.EMAIL_FROM?.trim();
-  const embedLogo = !process.env.EMAIL_LOGO_URL?.trim();
+  const embedLogo = true;
   if (!host || !user || !pass || !from || !Number.isFinite(port)) {
     return { sent: false, reason: 'email_not_configured' };
   }

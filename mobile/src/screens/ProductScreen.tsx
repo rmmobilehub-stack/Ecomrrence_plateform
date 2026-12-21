@@ -214,7 +214,6 @@ export function ProductScreen() {
           </ScrollView>
         ) : null}
 
-        <Text style={[styles.kicker, { color: colors.accentSoft }]}>COLLECTION PICK</Text>
         <Text style={[styles.title, { color: colors.ink }]}>{product.name}</Text>
         <View style={styles.priceRow}>
           <Text style={[styles.price, { color: colors.accentSoft }]}>{formatMoney(price, currency)}</Text>
@@ -381,7 +380,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   thumbImg: { width: '100%', height: '100%' },
-  kicker: { fontSize: 11, fontWeight: '800', letterSpacing: 1 },
   title: { fontSize: 26, fontWeight: '800' },
   priceRow: { flexDirection: 'row', alignItems: 'center', gap: 10, flexWrap: 'wrap' },
   price: { fontSize: 22, fontWeight: '800' },

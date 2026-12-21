@@ -1,13 +1,12 @@
 import HeroBannerSlider from '@/components/store/HeroBannerSlider';
 import Link from 'next/link';
-import { ArrowRight, Facebook, Globe2, HeartPulse, Instagram, Mail, MapPin, MessageCircle, Music2, Phone, ShieldCheck, Sparkles, Truck, Twitter, Wrench, Youtube } from 'lucide-react';
+import { ArrowRight, Facebook, Globe2, HeartPulse, Instagram, Mail, MapPin, MessageCircle, Music2, Phone, Sparkles, ShieldCheck, Truck, Twitter, Wrench, Youtube } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { getActiveProductsForStore, getActiveStoreBySlug } from '@/lib/db';
 import type { Store } from '@/lib/types';
 import ProductCard from '@/components/store/ProductCard';
 import AdsBanner from '@/components/store/AdsBanner';
-import HomeFeatureMarquee from '@/components/store/HomeFeatureMarquee';
 import HomeJourneyStrip from '@/components/store/HomeJourneyStrip';
 import LeadChatbot from '@/components/store/LeadChatbot';
 import WhatsAppButton from '@/components/store/WhatsAppButton';
@@ -28,29 +27,12 @@ function safePublicUrl(value?: string) {
   }
 }
 
-function formatHeroTitle(title: string): ReactNode {
-  const words = title.trim().split(/\s+/).filter(Boolean);
-  if (words.length < 3) return title;
-  const head = words.slice(0, -2).join(' ');
-  const accent = words.slice(-2).join(' ');
-  return <>{head} <span className="hero-title-accent text-accent-glow">{accent}</span></>;
-}
-
 function formatSectionTitle(title: string, accentWords = 2): ReactNode {
   const words = title.trim().split(/\s+/).filter(Boolean);
   if (words.length <= accentWords) return <span className="section-title-accent text-accent-glow">{title}</span>;
   const head = words.slice(0, -accentWords).join(' ');
   const accent = words.slice(-accentWords).join(' ');
   return <>{head} <span className="section-title-accent text-accent-glow">{accent}</span></>;
-}
-
-function announcementChips(announcement?: string) {
-  const parts = (announcement || 'Cash on delivery')
-    .split(/[•·|]/)
-    .map((part) => part.trim())
-    .filter(Boolean)
-    .slice(0, 3);
-  return parts.length ? parts : ['Cash on delivery'];
 }
 
 export default async function StoreHome({ params }: { params: { storeSlug: string } }) {
@@ -83,9 +65,19 @@ export default async function StoreHome({ params }: { params: { storeSlug: strin
     : '';
 
   const productImages = featured.map((product) => product.thumbnail || product.images?.[0] || '').filter(Boolean);
-  const heroImages = Array.from(new Set([store.banner || DEFAULT_STOREFRONT_HERO_BANNER, ...productImages].filter(Boolean))).slice(0, 6);
+  const services = [
+    { image: '/storefront/feature-score.jpg', href: phoneCheckHref, title: 'Phone condition score', label: 'Phone check', description: 'Check your iPhone’s condition and see how it scores before you buy or sell.', action: 'Check my phone' },
+    { image: '/storefront/feature-repair.jpg', href: repairHref, title: 'Doorstep iPhone repair', label: 'Repair service', description: 'Tell us what’s wrong and book a technician to repair your iPhone at your address.', action: 'Book a repair' },
+  ];
+  const slides = [{
+    image: store.banner || DEFAULT_STOREFRONT_HERO_BANNER,
+    label: store.name,
+    title,
+    description: store.description || 'Explore chargers, cables and protective cases for your iPhone.',
+    href: shopHref,
+    action: store.heroCtaLabel || 'Shop collection',
+  }, ...services];
   const aboutImage = store.aboutImage || productImages[0] || '';
-  const aboutSecondaryImage = productImages.find((image) => image !== aboutImage) || productImages[1] || '';
   const socialOptions: { key: keyof Store['socialLinks']; label: string; Icon: LucideIcon }[] = [
     { key: 'instagram', label: 'Instagram', Icon: Instagram },
     { key: 'facebook', label: 'Facebook', Icon: Facebook },
@@ -98,45 +90,37 @@ export default async function StoreHome({ params }: { params: { storeSlug: strin
     .map((option) => ({ ...option, href: safePublicUrl(store.socialLinks?.[option.key]) }))
     .filter((profile) => Boolean(profile.href));
 
-  const chips = announcementChips(store.announcement);
-
-  return <main>
-    <section
-      className="store-hero store-hero-static"
-      style={{ ['--hero-banner' as string]: `url("${DEFAULT_STOREFRONT_HERO_BANNER}")` }}
-    >
-      <HeroBannerSlider images={heroImages} />
-      <div className="store-hero-shell">
-        <div className="store-hero-content">
-          <div className="hero-kicker-row" aria-label="Store highlights">
-            {chips.map((chip) => <span key={chip} className="hero-kicker">{chip}</span>)}
-          </div>
-          <h1 className="store-hero-title title-with-underline">{formatHeroTitle(title)}</h1>
-          <p className="store-hero-desc">
-            {store.description || 'Chargers, cases, phone check and doorstep iPhone repair — in one place.'}
-          </p>
-          <div className="hero-actions">
-            <Link className="btn btn-primary btn-lg" href={shopHref}>{store.heroCtaLabel || 'Shop collection'} <ArrowRight size={17}/></Link>
-            <Link className="hero-phone-check-link" href={phoneCheckHref}><HeartPulse size={17}/><span>Phone check</span><ArrowRight size={16}/></Link>
-            <Link className="hero-phone-check-link" href={repairHref}><Wrench size={17}/><span>Doorstep repair</span><ArrowRight size={16}/></Link>
-          </div>
-          <ul className="hero-trust-row">
-            <li><Truck size={15}/><span>Cash on delivery</span></li>
-            <li><ShieldCheck size={15}/><span>Clear compatibility</span></li>
-            <li><MessageCircle size={15}/><span>Direct support</span></li>
-          </ul>
-        </div>
+  return <>
+    <link rel="preload" as="image" href={slides[0].image} fetchPriority="high" />
+    <main className="hub-home">
+    <HeroBannerSlider slides={slides} />
+    <section className="hub-care" aria-labelledby="care-heading">
+      <h2 id="care-heading">iPhone <span>services</span></h2>
+      <div className="hub-services">
+        {services.map(({ image, href, title, label, action }, index) => {
+          const Icon = index === 0 ? HeartPulse : Wrench;
+          return <Link key={href} href={href}>
+            <div className="care-photo">
+              <img src={image} alt="" />
+              <span><Icon size={18} />{label}</span>
+              <h3>{title}</h3>
+            </div>
+            <div className="care-detail">
+              <p>{index === 0 ? 'Estimate your phone’s condition before buying or selling.' : 'Choose a repair and book a technician to visit your home.'}</p>
+              <strong>{action} <ArrowRight size={17} /></strong>
+            </div>
+          </Link>;
+        })}
       </div>
     </section>
-
     <AdsBanner ads={store.ads} />
 
     <section className="store-section featured-section">
       <div className="section-heading">
         <Reveal className="section-heading-copy featured-heading-copy">
           <div>
-            <h2 className="title-with-underline">{formatSectionTitle('Featured charging essentials', 1)}</h2>
-            <p className="text-secondary">Chargers, cables and magnetic picks for everyday use.</p>
+            <h2 className="title-with-underline">{formatSectionTitle('Featured accessories', 1)}</h2>
+            <p className="text-secondary">Power and protection for your daily setup.</p>
           </div>
         </Reveal>
         <Reveal delay={120}><Link className="collection-link" href={shopHref}>View all products <ArrowRight size={17}/></Link></Reveal>
@@ -146,29 +130,11 @@ export default async function StoreHome({ params }: { params: { storeSlug: strin
         : <div className="empty-state">This store has no products yet.</div>}
     </section>
 
-    <section className="store-values store-values-stream" aria-labelledby="store-values-title">
-      <Reveal className="store-values-intro store-values-intro-refined">
-          <p className="home-section-kicker">Power & protection</p>
-          <h2 id="store-values-title" className="title-with-underline">Everything your iPhone needs, <span className="section-title-accent text-accent-glow">in one place.</span></h2>
-          <p>Accessories, phone check and doorstep repair — with clear details and cash on delivery.</p>
-      </Reveal>
-      <HomeFeatureMarquee
-        items={[
-          { title: 'Fast charging', blurb: 'Power that keeps up', href: shopHref, icon: 'sparkles' },
-          { title: 'Clear compatibility', blurb: 'Know what fits first', href: shopHref, icon: 'shield' },
-          { title: 'Cash on delivery', blurb: 'Pay when it arrives', href: checkoutHref, icon: 'truck' },
-          {
-            title: 'Direct support',
-            blurb: 'Chat when you need help',
-            href: whatsappHref || aboutHref,
-            external: Boolean(whatsappHref),
-            icon: 'message',
-          },
-          { title: 'Phone check', blurb: 'Score before you buy or sell', href: storefrontPath(store.slug, 'phone-check'), icon: 'sparkles' },
-          { title: 'Doorstep repair', blurb: 'We come to your address', href: repairHref, icon: 'shield' },
-        ]}
-      />
-    </section>
+    <nav className="hub-benefits" aria-label="Shopping benefits">
+      <Link href={shopHref}><ShieldCheck />Check accessory compatibility</Link>
+      <Link href={checkoutHref}><Truck />Cash on delivery</Link>
+      <a href={whatsappHref || aboutHref}><MessageCircle />Talk to our team</a>
+    </nav>
 
     <section className="store-about-modern" id="about">
       {aboutImage ? <img className="store-about-modern-bg" src={aboutImage} alt="" loading="lazy" decoding="async"/> : <div className="store-about-modern-placeholder"><span>{store.name.charAt(0)}</span></div>}
@@ -177,11 +143,6 @@ export default async function StoreHome({ params }: { params: { storeSlug: strin
         <p className="store-about-modern-kicker"><Sparkles size={14}/> About {store.name}</p>
         <h2 className="title-with-underline title-on-dark">{formatSectionTitle(store.aboutTitle || `Meet ${store.name}.`, 2)}</h2>
         <p>{store.aboutDescription || store.description || `Accessories, phone check and doorstep repair from ${store.name}.`}</p>
-        <div className="store-about-modern-facts">
-          <div><strong>Easy</strong><span>Simple checkout</span></div>
-          <div><strong>COD</strong><span>Pay on delivery</span></div>
-          <div><strong>{store.whatsappNumber || store.contactPhone ? 'Direct' : 'Email'}</strong><span>Personal support</span></div>
-        </div>
         <div className="store-about-connect">
           <p className="store-about-connect-title">Connect with us</p>
           <p className="store-about-connect-hint">Accessories, phone check or doorstep repair.</p>
@@ -225,21 +186,20 @@ export default async function StoreHome({ params }: { params: { storeSlug: strin
           <Link className="btn btn-secondary" href={repairHref}>Book repair <ArrowRight size={17}/></Link>
         </div>
       </Reveal>
-      {aboutSecondaryImage && <div className="store-about-modern-product"><img src={aboutSecondaryImage} alt="A product from our collection" loading="lazy" decoding="async"/><span>Part of our collection</span></div>}
     </section>
 
     <section className="store-journey store-journey-stream">
       <div className="store-journey-header">
         <Reveal className="store-journey-copy store-journey-copy-refined">
           <p className="home-section-kicker">How it works</p>
-          <h2 className="title-with-underline">Shop, check or repair — <span className="section-title-accent text-accent-glow">simple steps.</span></h2>
+          <h2 className="title-with-underline">Three <span className="section-title-accent">simple steps</span></h2>
         </Reveal>
         <Reveal delay={100}><p className="store-journey-intro">Pick what you need, confirm online or on WhatsApp, and get help at your door when you need a repair.</p></Reveal>
       </div>
       <Reveal delay={60}>
         <HomeJourneyStrip
           steps={[
-            { step: '01', title: 'Choose', blurb: 'Browse accessories or start phone check / repair.', href: shopHref, icon: 'choose' },
+            { step: '01', title: 'Choose', blurb: 'Choose an accessory or a phone service.', href: shopHref, icon: 'choose' },
             { step: '02', title: 'Confirm', blurb: 'Checkout online or message us on WhatsApp.', href: checkoutHref, icon: 'confirm' },
             { step: '03', title: 'Receive', blurb: 'COD delivery, or doorstep repair at your address.', href: repairHref, icon: 'receive' },
           ]}
@@ -271,5 +231,6 @@ export default async function StoreHome({ params }: { params: { storeSlug: strin
         shopHref={shopHref}
       />}
     </div>}
-  </main>;
+    </main>
+  </>;
 }

@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
+import ServiceSteps from './ServiceSteps';
 import { useEffect, useMemo, useState } from 'react';
 import { CheckCircle2, Phone, ShieldCheck, Smartphone, Sparkles, Wrench } from 'lucide-react';
 import type { RepairIssue, RepairModel } from '@/lib/iphone-repair-catalog';
@@ -281,10 +282,17 @@ export default function RepairBookingFlow({
     }
   };
 
+  useEffect(() => {
+    if (done) {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      document.getElementById('repair-success')?.focus({ preventScroll: true });
+    }
+  }, [done]);
+
   if (done) {
     return (
       <section className="repair-page">
-        <div className="repair-success glass-card">
+        <div id="repair-success" tabIndex={-1} className="repair-success glass-card">
           <CheckCircle2 size={34} />
           <h2>Repair request received</h2>
           <p>
@@ -310,7 +318,7 @@ export default function RepairBookingFlow({
             <Wrench size={14} /> iPhone doorstep repair
           </p>
           <h1 className="title-with-underline">Doorstep iPhone repair</h1>
-          <p>Pick your model and colour. We come to your address, repair it on the spot, and leave once it works again.</p>
+          <p>Tell us about your phone and choose a visit time. You’ll review the repair quote after inspection.</p>
           <ul className="repair-hero-points">
             <li>
               <ShieldCheck size={15} /> Exact model match
@@ -325,6 +333,8 @@ export default function RepairBookingFlow({
         </div>
       </div>
 
+      <ServiceSteps current={!selectedModel || !selectedColor || !selectedSim ? 0 : !selectedIssue ? 1 : !estimate ? 2 : 3}
+        steps={[[ 'repair-step-brand', 'Device' ], [ 'repair-step-issue', 'Issue' ], [ 'repair-step-confirm', 'Score' ], [ 'repair-step-visit', 'Visit' ]]} />
       <form className="repair-one-page-form" onSubmit={requestPlaceOrder}>
         <div className="repair-panel" id="repair-step-brand">
           <RepairHeading
@@ -339,6 +349,7 @@ export default function RepairBookingFlow({
                 <button
                   key={brand.id}
                   type="button"
+                  aria-pressed={brandId === brand.id}
                   className={`repair-brand-card ${brandId === brand.id ? 'is-selected' : ''}`}
                   onClick={() => {
                     setError('');
@@ -381,6 +392,7 @@ export default function RepairBookingFlow({
                 <button
                   key={model.id}
                   type="button"
+                  aria-pressed={modelId === model.id}
                   className={`repair-model-card ${modelId === model.id ? 'is-selected' : ''}`}
                   onClick={() => {
                     setError('');
@@ -422,6 +434,7 @@ export default function RepairBookingFlow({
                 <button
                   key={color.id}
                   type="button"
+                  aria-pressed={colorId === color.id}
                   className={`repair-color-card ${colorId === color.id ? 'is-selected' : ''}`}
                   onClick={() => {
                     setError('');
@@ -454,6 +467,7 @@ export default function RepairBookingFlow({
                 <button
                   key={option.id}
                   type="button"
+                  aria-pressed={simTypeId === option.id}
                   className={`repair-sim-card ${simTypeId === option.id ? 'is-selected' : ''}`}
                   onClick={() => {
                     setError('');
@@ -483,19 +497,20 @@ export default function RepairBookingFlow({
                 <div
                   key={issue.id}
                   className={`repair-issue-card ${issueId === issue.id ? 'is-selected' : ''}`}
-                  onClick={() => selectIssue(issue.id)}
                 >
-                  <strong>{issue.name}</strong>
-                  <span>{issue.description}</span>
+                  <button type="button" className="issue-select" aria-pressed={issueId === issue.id}
+                    onClick={() => selectIssue(issue.id)}>
+                    <strong>{issue.name}</strong>
+                    <span>{issue.description}</span>
+                  </button>
                   <input
                     className="form-input repair-issue-detail"
                     type="text"
                     maxLength={300}
                     placeholder="Explain your issue briefly…"
                     value={issueDetails[issue.id] || ''}
-                    onClick={(event) => event.stopPropagation()}
+                    aria-label={`Details for ${issue.name}`}
                     onFocus={() => selectIssue(issue.id, { skipScroll: true })}
-                    onKeyDown={(event) => event.stopPropagation()}
                     onChange={(event) => {
                       const value = event.target.value;
                       selectIssue(issue.id, { skipScroll: true });
@@ -621,6 +636,7 @@ export default function RepairBookingFlow({
                 <span>Phone</span>
                 <input
                   className="form-input"
+                  type="tel" autoComplete="tel"
                   required
                   value={form.phone}
                   onChange={(e) => setForm((prev) => ({ ...prev, phone: e.target.value }))}
@@ -689,7 +705,7 @@ export default function RepairBookingFlow({
             <div className="repair-submit-row">
               <button className="btn btn-primary btn-lg" disabled={submitting} type="submit">
                 <Phone size={16} />
-                {submitting ? 'Placing order…' : 'Place repair order'}
+                {submitting ? 'Placing order…' : 'Review repair request'}
               </button>
               {whatsappHref ? (
                 <a className="whatsapp-btn repair-whatsapp-btn" href={whatsappHref} rel="noreferrer">
@@ -721,11 +737,12 @@ export default function RepairBookingFlow({
               <ShieldCheck size={28} />
             </div>
             <h2 id="repair-proceed-title" className="repair-confirm-title">
-              Price is confirmed later
+              Review your repair request
             </h2>
             <p className="repair-confirm-lead">
-              Your booking will be placed now. Our inspection team will contact you, guide you based on the device and
-              issue, and share the <strong>final estimate</strong>.
+              <strong>{selectedModel?.name} · {selectedIssue?.name}</strong><br />
+              {form.address}, {form.city}<br />
+              {form.phone} {form.preferredDate} {form.preferredTime}
             </p>
             <ul className="repair-confirm-list">
               <li>This is only a repair request — no payment is due now.</li>
@@ -747,7 +764,7 @@ export default function RepairBookingFlow({
                 disabled={submitting}
                 onClick={() => void placeRepairOrder()}
               >
-                {submitting ? 'Placing…' : 'Got it — place order'}
+                {submitting ? 'Placing…' : 'Confirm request'}
               </button>
             </div>
           </div>

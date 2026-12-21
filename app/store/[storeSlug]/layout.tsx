@@ -6,7 +6,7 @@ import { getCustomerSession } from '@/lib/customer-auth';
 import { getCustomerById } from '@/lib/customers';
 import { CartProvider } from '@/components/store/CartProvider';
 import StoreNav from '@/components/store/StoreNav';
-import { storefrontPath } from '@/lib/storefront-paths';
+import { defaultStoreSlug, storefrontPath } from '@/lib/storefront-paths';
 
 const storeDisplay = Outfit({
   subsets: ['latin'],
@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: { params: { storeSlug: string
 export default async function StoreLayout({ children, params }: { children: React.ReactNode; params: { storeSlug: string } }) {
   const store = await getActiveStoreBySlug(params.storeSlug);
   if (!store) notFound();
-  const androidDownloadUrl = store.slug === 'demo' ? '/downloads/RMMobile-latest.apk' : undefined;
+  const androidDownloadUrl = store.slug === defaultStoreSlug ? '/downloads/RMMobile-latest.apk?v=1.1-2' : undefined;
   const homeHref = storefrontPath(store.slug);
   const productsHref = storefrontPath(store.slug, 'products');
   const repairHref = storefrontPath(store.slug, 'repair');
@@ -75,6 +75,7 @@ export default async function StoreLayout({ children, params }: { children: Reac
     <div
       className={`storefront-shell ${storeDisplay.variable} ${storeSans.variable}`}
       data-store-theme={storeTheme}
+      data-hub={store.slug === defaultStoreSlug || undefined}
       style={{ '--store-accent': storeAccent } as React.CSSProperties}
     >
       <StoreNav

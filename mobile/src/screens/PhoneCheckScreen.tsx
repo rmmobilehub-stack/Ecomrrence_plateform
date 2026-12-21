@@ -180,9 +180,9 @@ export function PhoneCheckScreen() {
                 <View style={[styles.heroBar, { width: 18 }]} />
               </View>
               <View style={styles.heroScoreCard}>
-                <Text style={styles.heroScoreLabel}>Estimated score</Text>
+                <Text style={styles.heroScoreLabel}>Example score</Text>
                 <Text style={styles.heroScoreValue}>
-                  9.2<Text style={styles.heroScoreUnit}>/10</Text>
+                  92<Text style={styles.heroScoreUnit}>/100</Text>
                 </Text>
                 <Text style={styles.heroScoreStatus}>Excellent condition</Text>
               </View>
@@ -223,16 +223,6 @@ export function PhoneCheckScreen() {
             <ErrorText>{error && !showCondition ? error : ''}</ErrorText>
           </View>
 
-          <Pressable style={styles.codBar} onPress={() => navigation.navigate('Tabs', { screen: 'Shop' })}>
-            <View style={styles.codIcon}>
-              <Text style={styles.codIconText}>🚚</Text>
-            </View>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.codTitle}>Cash on delivery</Text>
-            </View>
-            <Text style={styles.codChevron}>›</Text>
-          </Pressable>
-
           {showCondition ? (
             <View style={[styles.card, { backgroundColor: theme.card, borderColor: theme.cardBorder }]}>
               <Text style={[styles.cardTitle, { color: theme.ink }]}>Condition details</Text>
@@ -271,9 +261,10 @@ export function ConditionFields({
   condition: DeviceConditionInput;
   setCondition: (value: DeviceConditionInput) => void;
 }) {
+  const { colors: palette } = useAppTheme();
   return (
     <View style={{ gap: 10 }}>
-      <Text style={styles.fieldLabel}>PTA status</Text>
+      <Text style={[styles.fieldLabel, { color: palette.ink }]}>PTA status</Text>
       <View style={styles.row}>
         {PTA_STATUS_OPTIONS.map(option => (
           <Chip
@@ -284,7 +275,7 @@ export function ConditionFields({
           />
         ))}
       </View>
-      <Text style={styles.fieldLabel}>Screen</Text>
+      <Text style={[styles.fieldLabel, { color: palette.ink }]}>Screen</Text>
       <View style={styles.row}>
         {SCREEN_CONDITION_OPTIONS.map(option => (
           <Chip
@@ -295,7 +286,7 @@ export function ConditionFields({
           />
         ))}
       </View>
-      <Text style={styles.fieldLabel}>Body</Text>
+      <Text style={[styles.fieldLabel, { color: palette.ink }]}>Body</Text>
       <View style={styles.row}>
         {BODY_FLAG_OPTIONS.map(option => (
           <Chip
@@ -306,7 +297,7 @@ export function ConditionFields({
           />
         ))}
       </View>
-      <Text style={styles.fieldLabel}>Parts changed</Text>
+      <Text style={[styles.fieldLabel, { color: palette.ink }]}>Parts changed</Text>
       <View style={styles.row}>
         {PARTS_CHANGED_OPTIONS.map(option => (
           <Chip
@@ -319,7 +310,7 @@ export function ConditionFields({
           />
         ))}
       </View>
-      <Text style={styles.fieldLabel}>Ownership</Text>
+      <Text style={[styles.fieldLabel, { color: palette.ink }]}>Ownership</Text>
       <View style={styles.row}>
         {OWNERSHIP_OPTIONS.map(option => (
           <Chip
@@ -504,27 +495,6 @@ const styles = StyleSheet.create({
   },
   startText: { color: '#fff', fontWeight: '800', fontSize: 16 },
   startArrow: { color: '#fff', fontWeight: '800', fontSize: 18 },
-  codBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    borderRadius: 16,
-    padding: 14,
-    backgroundColor: 'rgba(10, 28, 56, 0.85)',
-    borderWidth: 1,
-    borderColor: 'rgba(126, 200, 255, 0.22)',
-  },
-  codIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    backgroundColor: 'rgba(47, 123, 255, 0.2)',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  codIconText: { fontSize: 16 },
-  codTitle: { color: '#F7FBFF', fontWeight: '800', fontSize: 14 },
-  codChevron: { color: '#8EC8FF', fontSize: 22, fontWeight: '700' },
   fieldLabel: { fontWeight: '700', color: colors.ink, marginTop: 4 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   score: { fontWeight: '800', fontSize: 16, color: colors.ink, marginBottom: 6 },

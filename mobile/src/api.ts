@@ -30,7 +30,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     });
   } catch {
     throw new Error(
-      'Could not reach the web API. Start the website with yarn dev, then retry. Android emulator uses 10.0.2.2:3001.',
+      'Could not connect to the store. Check your internet connection and try again.',
     );
   }
 

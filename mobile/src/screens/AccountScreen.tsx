@@ -1,4 +1,5 @@
 import { RefreshScrollView as ScrollView } from '../components/PageRefresh';
+import { CustomerHistory } from '../components/CustomerHistory';
 import { Text } from '../components/AppText';
 import {  StyleSheet, View, Switch} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
@@ -14,11 +15,16 @@ export function AccountScreen() {
   const { customer, logout } = useAuth();
   const { colors, isDark, toggleTheme } = useAppTheme();
   return <ScreenWrap><ScrollView contentContainerStyle={styles.pad}>
-    <Title>My profile</Title>
+
     <Card>
       <Title>{customer?.name || 'Welcome'}</Title>
       {customer ? <Muted>{customer.email}</Muted> : <Muted>Login to manage your account.</Muted>}
     </Card>
+    {customer ? <>
+      <PrimaryButton label="Check phone score" onPress={() => navigation.navigate('Tabs', { screen: 'HealthCheck' })} />
+      <SecondaryButton label="Book a repair" onPress={() => navigation.navigate('Repair')} />
+      <CustomerHistory key={customer.email} />
+    </> : null}
     <Card><View style={styles.row}>
       <Text style={[styles.label, { color: colors.ink }]}>Dark theme</Text>
       <Switch value={isDark} onValueChange={toggleTheme} accessibilityLabel="Dark theme" />

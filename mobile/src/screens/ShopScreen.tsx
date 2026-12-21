@@ -173,7 +173,6 @@ export function ShopScreen() {
                     ) : (
                       <View style={[styles.thumb, { backgroundColor: isDark ? '#08182F' : '#E6F6FF' }]} />
                     )}
-                    <Text style={[styles.kickerSmall, { color: colors.accentSoft }]}>Collection pick</Text>
                     <Text style={[styles.name, { color: colors.ink }]} numberOfLines={2}>
                       {product.name}
                     </Text>
@@ -189,8 +188,8 @@ export function ShopScreen() {
                         </View>
                       ) : null}
                     </View>
-                    <View style={[styles.viewBtn, { backgroundColor: isDark ? 'rgba(47, 123, 255, 0.18)' : '#E6F6FF' }]}>
-                      <Text style={[styles.viewText, { color: colors.ink }]}>View product →</Text>
+                    <View style={[styles.viewBtn, { backgroundColor: colors.accent }]}>
+                      <Text style={[styles.viewText, { color: '#FFFFFF' }]}>View product →</Text>
                     </View>
                   </Pressable>
                 );
@@ -261,10 +260,9 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
   },
   badgeText: { color: '#fff', fontSize: 11, fontWeight: '800' },
-  thumb: { width: '100%', height: 132, borderRadius: 12, backgroundColor: '#08182F' },
-  kickerSmall: { color: '#4DA3FF', fontSize: 10, fontWeight: '800', letterSpacing: 0.4, marginTop: 8 },
+  thumb: { width: '100%', height: undefined, aspectRatio: 1, borderRadius: 12 },
   name: { color: '#F4F8FF', fontWeight: '700', fontSize: 14, marginTop: 4, minHeight: 36 },
-  priceRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 4 },
+  priceRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4 },
   price: { color: '#8EC8FF', fontWeight: '800', fontSize: 13 },
   compareRow: { flexDirection: 'row', alignItems: 'center', gap: 4 },
   compare: { position: 'relative', paddingVertical: 1 },

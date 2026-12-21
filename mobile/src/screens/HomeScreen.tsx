@@ -1,13 +1,12 @@
 import { RefreshScrollView as ScrollView } from '../components/PageRefresh';
 import { Text } from '../components/AppText';
 import { usePageEffect } from '../hooks/usePageEffect';
-import { useEffect, useMemo, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ActivityIndicator,
-  ScrollView as NativeScrollView,
   AccessibilityInfo,
   Image,
-  ImageBackground,
+  useWindowDimensions,
   Pressable,
   StatusBar,
   StyleSheet,
@@ -23,7 +22,6 @@ import { useAppTheme } from '../context/ThemeContext';
 import { HeaderActions } from '../components/HeaderActions';
 import { resolveMediaUrl } from '../media';
 import { formatMoney } from '../money';
-import { HeartGlyph } from '../navigation/icons';
 import Icon from 'react-native-vector-icons/Ionicons';
 import type { RootStackParamList, TabParamList } from '../navigation/types';
 import { calculateProductPrice, getReferencePrice } from '../pricing';
@@ -38,13 +36,6 @@ type HomeNavTarget =
   | { kind: 'stack'; screen: 'Contact' | 'Cart' }
   | { kind: 'whatsapp' };
 
-type FeatureItem = {
-  title: string;
-  blurb: string;
-  icon: string;
-  target: HomeNavTarget;
-};
-
 type JourneyItem = {
   step: string;
   title: string;
@@ -52,114 +43,16 @@ type JourneyItem = {
   target: HomeNavTarget;
 };
 
-const VALUES: FeatureItem[] = [
-  { title: 'Fast charging', blurb: 'Power that keeps up', icon: 'flash-outline', target: { kind: 'tab', screen: 'Shop' } },
-  { title: 'Clear compatibility', blurb: 'Know what fits first', icon: 'shield-checkmark-outline', target: { kind: 'tab', screen: 'Shop' } },
-  { title: 'Cash on delivery', blurb: 'Pay when it arrives', icon: 'bicycle-outline', target: { kind: 'tab', screen: 'Shop' } },
-  { title: 'Direct support', blurb: 'Chat when you need help', icon: 'chatbubble-ellipses-outline', target: { kind: 'whatsapp' } },
-  { title: 'Phone check', blurb: 'Score before you buy or sell', icon: 'heart-outline', target: { kind: 'tab', screen: 'HealthCheck' } },
-  { title: 'Doorstep repair', blurb: 'We come to your address', icon: 'construct-outline', target: { kind: 'tab', screen: 'Repairs' } },
-];
-
 const JOURNEY: (JourneyItem & { icon: string })[] = [
   { step: '01', title: 'Choose', blurb: 'Browse accessories or start phone check / repair.', icon: 'flash-outline', target: { kind: 'tab', screen: 'Shop' } },
   { step: '02', title: 'Confirm', blurb: 'Checkout online or message us on WhatsApp.', icon: 'chatbubble-ellipses-outline', target: { kind: 'stack', screen: 'Cart' } },
   { step: '03', title: 'Receive', blurb: 'COD delivery, or doorstep repair at your address.', icon: 'bicycle-outline', target: { kind: 'tab', screen: 'Repairs' } },
 ];
 
-const CHIP_WIDTH = 300;
-const CHIP_GAP = 12;
-
-function announcementChips(announcement?: string) {
-  const parts = (announcement || 'Cash on delivery')
-    .split(/[•·|]/)
-    .map(part => part.trim())
-    .filter(Boolean)
-    .slice(0, 3);
-  return parts.length ? parts : ['Cash on delivery'];
-}
-
-function FeatureMarquee({
-  items,
-  colors,
-  onPress,
-}: {
-  items: FeatureItem[];
-  colors: ReturnType<typeof useAppTheme>['colors'];
-  onPress: (target: HomeNavTarget) => void;
-}) {
-  const loop = useMemo(() => [...items, ...items, ...items], [items]);
-  const scroll = useRef<ComponentRef<typeof NativeScrollView>>(null);
-  const position = useRef(0);
-  const pausedUntil = useRef(0);
-  const interacting = useRef(false);
-  const isFocused = useIsFocused();
-  const segment = items.length * (CHIP_WIDTH + CHIP_GAP);
-  const [reducedMotion, setReducedMotion] = useState(true);
-  useEffect(() => {
-    let active = true;
-    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (active) setReducedMotion(value); });
-    const subscription = AccessibilityInfo.addEventListener('reduceMotionChanged', setReducedMotion);
-    return () => { active = false; subscription.remove(); };
-  }, []);
-  useEffect(() => {
-    if (!isFocused || reducedMotion || !segment) return;
-    const timer = setInterval(() => {
-      if (interacting.current || Date.now() < pausedUntil.current) return;
-      position.current = (position.current + 1.4) % segment;
-      scroll.current?.scrollTo({ x: position.current, animated: false });
-    }, 32);
-    return () => clearInterval(timer);
-  }, [isFocused, reducedMotion, segment]);
-  const pause = () => { pausedUntil.current = Date.now() + 5000; };
-
-  return (
-    <View style={styles.marqueeClip}>
-      <NativeScrollView
-        ref={scroll}
-        horizontal
-        showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.marqueeTrack}
-        scrollEventThrottle={16}
-        onScroll={event => {
-          if (interacting.current || Date.now() < pausedUntil.current) {
-            position.current = Math.max(0, event.nativeEvent.contentOffset.x);
-          }
-        }}
-        onTouchStart={() => { interacting.current = true; pause(); }}
-        onTouchEnd={() => { interacting.current = false; pause(); }}
-        onTouchCancel={() => { interacting.current = false; pause(); }}
-        onScrollBeginDrag={() => { interacting.current = true; pause(); }}
-        onScrollEndDrag={() => { interacting.current = false; pause(); }}
-        onMomentumScrollBegin={() => { interacting.current = true; }}
-        onMomentumScrollEnd={() => { interacting.current = false; pause(); }}
-      >
-        {loop.map((item, index) => (
-          <Pressable
-            key={`${item.title}-${index}`}
-            onPress={() => onPress(item.target)}
-            style={[
-              styles.featureChip,
-              { backgroundColor: colors.card, borderColor: colors.cardBorder },
-            ]}>
-            <View style={[styles.featureIcon, { backgroundColor: colors.accent }]}>
-              <Icon name={item.icon as 'flash-outline'} size={16} color="#FFFFFF" />
-            </View>
-            <View style={styles.featureCopy}>
-              <Text style={[styles.featureTitle, { color: colors.ink }]} numberOfLines={1}>
-                {item.title}
-              </Text>
-              <Text style={[styles.featureBlurb, { color: colors.muted }]} numberOfLines={1}>
-                {item.blurb}
-              </Text>
-            </View>
-            <Text style={[styles.featureArrow, { color: colors.accentSoft }]}>→</Text>
-          </Pressable>
-        ))}
-      </NativeScrollView>
-    </View>
-  );
-}
+const services = [
+  { title: 'Phone condition score', action: 'Check my phone', screen: 'HealthCheck', art: require('../assets/feature-score.jpg') },
+  { title: 'Doorstep iPhone repair', action: 'Book a repair', screen: 'Repairs', art: require('../assets/feature-repair.jpg') },
+] as const;
 
 export function HomeScreen() {
   const navigation = useNavigation<
@@ -167,22 +60,40 @@ export function HomeScreen() {
   >();
   const { store, currency } = useStore();
   const { colors, isDark } = useAppTheme();
+  const { width } = useWindowDimensions();
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [featured, setFeatured] = useState<Product[]>([]);
 
   usePageEffect(() => {
     let active = true;
     setLoading(true);
+    setLoadFailed(false);
     fetchProducts({ sortBy: 'newest' })
       .then(data => { if (active) setFeatured((data.products || []).slice(0, 4)); })
-      .catch(() => { if (active) setFeatured([]); })
+      .catch(() => { if (active) setLoadFailed(true); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, []);
 
-  const chips = useMemo(() => announcementChips(store?.announcement), [store?.announcement]);
   const heroTitle = store?.heroTitle || 'Protection and power for every iPhone.';
   const ctaLabel = store?.heroCtaLabel || 'Shop accessories';
+  const slides = [{ title: heroTitle, action: ctaLabel, screen: 'Shop' as const, art: heroArt }, ...services];
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(true);
+  const focused = useIsFocused();
+  const slide = slides[active];
+  useEffect(() => {
+    let mounted = true;
+    void AccessibilityInfo.isReduceMotionEnabled().then(value => { if (mounted) setPaused(value); });
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setPaused);
+    return () => { mounted = false; sub.remove(); };
+  }, []);
+  useEffect(() => {
+    if (!focused || paused) return;
+    const timer = setTimeout(() => setActive((active + 1) % slides.length), 5000);
+    return () => clearTimeout(timer);
+  }, [active, focused, paused, slides.length]);
   const aboutTitle = store?.aboutTitle || `Meet ${store?.name || 'RM Mobile Hub'}.`;
 
   const openTarget = (target: HomeNavTarget) => {
@@ -215,42 +126,42 @@ export function HomeScreen() {
 
         {loading && <ActivityIndicator accessibilityLabel="Loading home" color={colors.accent} />}
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator>
-          <ImageBackground source={heroArt} style={styles.hero} imageStyle={styles.heroImage}>
-            <View style={styles.heroShade} />
+          <View style={styles.hero}>
             <View style={styles.heroCopy}>
-              <View style={styles.chipRow}>
-                {chips.map(chip => (
-                  <View key={chip} style={styles.chip}>
-                    <Text style={styles.chipText}>{chip}</Text>
-                  </View>
-                ))}
-              </View>
-              <Text style={styles.headline} numberOfLines={3}>
-                {heroTitle}
-              </Text>
-              <Pressable onPress={() => navigation.navigate('Shop')} style={styles.primaryBtn}>
-                <Text style={styles.primaryText}>{ctaLabel}</Text>
-                <Text style={styles.arrow}>→</Text>
+              <Text style={styles.heroLabel}>{store?.name || 'RM Mobile Hub'}</Text>
+              <Text style={styles.headline}>{slide.title}</Text>
+              <Pressable accessibilityRole="button" onPress={() => navigation.navigate(slide.screen)} style={[styles.primaryBtn, { backgroundColor: colors.accent }]}>
+                <Text style={styles.primaryText}>{slide.action} →</Text>
               </Pressable>
-              <View style={styles.heroBtnRow}>
-                <Pressable onPress={() => navigation.navigate('HealthCheck')} style={styles.secondaryBtn}>
-                  <HeartGlyph color="#7EC8FF" />
-                  <Text style={styles.secondaryText}>Phone check</Text>
-                </Pressable>
-                <Pressable onPress={() => navigation.navigate('Repairs')} style={styles.secondaryBtn}>
-                  <Icon name="construct-outline" size={16} color="#7EC8FF" />
-                  <Text style={styles.secondaryText}>Repairs</Text>
-                </Pressable>
-              </View>
-              <View style={styles.trustRow}>
-                <Text style={styles.trustItem}>COD</Text>
-                <Text style={styles.trustDot}>•</Text>
-                <Text style={styles.trustItem}>Compatibility</Text>
-                <Text style={styles.trustDot}>•</Text>
-                <Text style={styles.trustItem}>Support</Text>
-              </View>
             </View>
-          </ImageBackground>
+            <Image source={slide.art} style={[styles.heroImage, { height: (width - 32) / 2 }]} />
+            <View style={styles.controls}>
+              {slides.map((item, i) => (
+                <Pressable key={item.screen} accessibilityRole="button" accessibilityLabel={item.title}
+                  accessibilityState={{ selected: active === i }} onPress={() => setActive(i)} style={styles.control}>
+                  <View style={[styles.indicator, active === i && styles.current]} />
+                </Pressable>
+              ))}
+              <Pressable accessibilityRole="button" accessibilityLabel={paused ? 'Play banners' : 'Pause banners'}
+                style={styles.control} onPress={() => setPaused(value => !value)}>
+                <Icon name={paused ? 'play' : 'pause'} color="#fff" size={18} />
+              </Pressable>
+            </View>
+          </View>
+          <View style={styles.section}>
+            <Text style={[styles.sectionTitle, { color: colors.ink }]}>iPhone services</Text>
+            {services.map(item => (
+              <Pressable key={item.screen} accessibilityRole="button" onPress={() => navigation.navigate(item.screen)}>
+                <View style={styles.service}>
+            <Image source={item.art} resizeMode="cover" style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} />
+                  <View style={styles.serviceCopy}>
+                    <Text style={styles.serviceTitle}>{item.title}</Text>
+                    <Text style={styles.heroLabel}>{item.action} →</Text>
+                  </View>
+                </View>
+              </Pressable>
+            ))}
+          </View>
 
           <View style={styles.section}>
             <View style={styles.sectionHead}>
@@ -264,7 +175,7 @@ export function HomeScreen() {
               </Pressable>
             </View>
             {featured.length === 0 ? (
-              <Text style={[styles.empty, { color: colors.muted }]}>No products yet.</Text>
+              <Text style={[styles.empty, { color: colors.muted }]}>{loading ? 'Loading products…' : loadFailed ? 'Could not load products. Pull down to retry.' : 'No products yet.'}</Text>
             ) : (
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.featuredRow}>
                 {featured.map(product => {
@@ -280,7 +191,7 @@ export function HomeScreen() {
                       ]}
                       onPress={() => navigation.navigate('Product', { productId: product.id })}>
                       {thumb ? (
-                        <Image source={{ uri: thumb }} style={styles.productThumb} resizeMode="contain" />
+                        <Image source={{ uri: thumb }} style={[styles.productThumb, { backgroundColor: colors.bg }]} resizeMode="contain" />
                       ) : (
                         <View style={[styles.productThumb, { backgroundColor: isDark ? '#08182F' : '#E6F6FF' }]} />
                       )}
@@ -302,18 +213,6 @@ export function HomeScreen() {
                 })}
               </ScrollView>
             )}
-          </View>
-
-          <View style={styles.section}>
-            <Text style={[styles.kicker, { color: colors.accentSoft }]}>POWER & PROTECTION</Text>
-            <Text style={[styles.sectionTitle, { color: colors.ink }]}>
-              Everything your iPhone needs,{' '}
-              <Text style={[styles.accent, { color: colors.accentSoft }]}>in one place.</Text>
-            </Text>
-            <Text style={[styles.sectionSub, { color: colors.muted }]}>
-              Accessories, phone check and doorstep repair — clear details and cash on delivery.
-            </Text>
-            <FeatureMarquee items={VALUES} colors={colors} onPress={openTarget} />
           </View>
 
           <View
@@ -435,30 +334,18 @@ const styles = StyleSheet.create({
   logo: { width: 44, height: 44, borderRadius: 14 },
   brandName: { color: '#F4F8FF', fontSize: 17, fontWeight: '800' },
   scroll: { paddingBottom: 120 },
-  hero: {
-    minHeight: 320,
-    marginHorizontal: 16,
-    borderRadius: 24,
-    overflow: 'hidden',
-    justifyContent: 'flex-end',
-  },
-  heroImage: { resizeMode: 'cover' },
-  heroShade: {
-    ...StyleSheet.absoluteFill,
-    backgroundColor: 'rgba(5, 14, 36, 0.55)',
-  },
+  hero: { marginHorizontal: 16, borderRadius: 22, overflow: 'hidden', backgroundColor: '#061D34' },
+  heroImage: { width: '100%', resizeMode: 'cover' },
   heroCopy: { padding: 20, gap: 10 },
-  chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: {
-    borderRadius: 999,
-    paddingHorizontal: 10,
-    paddingVertical: 5,
-    backgroundColor: 'rgba(47, 123, 255, 0.22)',
-    borderWidth: 1,
-    borderColor: 'rgba(126, 200, 255, 0.35)',
-  },
-  chipText: { color: '#D7E7FF', fontSize: 11, fontWeight: '700' },
-  headline: { color: '#F7FBFF', fontSize: 26, fontWeight: '800', lineHeight: 32, letterSpacing: -0.5 },
+  heroLabel: { color: '#87EAFF', fontSize: 13, fontWeight: '700' },
+  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  control: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  indicator: { width: 30, height: 4, borderRadius: 4, backgroundColor: '#537089' },
+  current: { backgroundColor: '#75E6FF' },
+  service: { aspectRatio: 2.2, justifyContent: 'center', borderRadius: 18, overflow: 'hidden', backgroundColor: '#061D34' },
+  serviceCopy: { paddingLeft: 18, width: '58%', gap: 10 },
+  serviceTitle: { color: '#fff', fontSize: 21, fontWeight: '800' },
+  headline: { color: '#F7FBFF', minHeight: 64, fontSize: 26, fontWeight: '800', lineHeight: 32, letterSpacing: -0.5 },
   primaryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -473,7 +360,6 @@ const styles = StyleSheet.create({
   primaryText: { color: '#FFFFFF', fontWeight: '700', fontSize: 14 },
   arrow: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
   arrowMuted: { color: '#9CC7FF', fontSize: 16, fontWeight: '700' },
-  heroBtnRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   secondaryBtn: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -486,9 +372,6 @@ const styles = StyleSheet.create({
     borderRadius: 22,
   },
   secondaryText: { color: '#EAF3FF', fontWeight: '700', fontSize: 13 },
-  trustRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4 },
-  trustItem: { color: '#A8C0DA', fontSize: 12, fontWeight: '600' },
-  trustDot: { color: '#4DA3FF' },
   section: { paddingHorizontal: 16, paddingTop: 22, gap: 10 },
   sectionHead: { flexDirection: 'row', alignItems: 'flex-start', gap: 12 },
   kicker: { color: '#4DA3FF', fontSize: 11, fontWeight: '800', letterSpacing: 1 },
@@ -523,38 +406,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#5F86B6',
   },
   productWas: { color: '#6B86A8', fontSize: 10, fontWeight: '700' },
-  marqueeClip: {
-    marginHorizontal: -16,
-    overflow: 'hidden',
-    paddingVertical: 4,
-  },
-  marqueeTrack: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: CHIP_GAP,
-    paddingHorizontal: 16,
-  },
-  featureChip: {
-    width: CHIP_WIDTH,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    paddingVertical: 14,
-    paddingHorizontal: 14,
-    borderRadius: 999,
-    borderWidth: 1,
-  },
-  featureIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  featureCopy: { flex: 1, minWidth: 0, gap: 3 },
-  featureTitle: { fontWeight: '800', fontSize: 16 },
-  featureBlurb: { fontSize: 13, fontWeight: '600' },
-  featureArrow: { fontWeight: '800', fontSize: 16 },
   journeyStack: { gap: 12 },
   journeyCard: {
     position: 'relative',

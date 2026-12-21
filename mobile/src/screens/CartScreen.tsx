@@ -1,6 +1,5 @@
 import { RefreshScrollView as ScrollView } from '../components/PageRefresh';
 import { Text } from '../components/AppText';
-import { CustomerHistory } from '../components/CustomerHistory';
 import { Pressable,  StyleSheet, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -61,7 +60,6 @@ export function CartScreen() {
           color={accent}
         />
         </>}
-        <CustomerHistory />
       </ScrollView>
     </ScreenWrap>
   );

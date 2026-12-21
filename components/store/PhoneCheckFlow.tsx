@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import ServiceSteps from './ServiceSteps';
 import { useEffect, useMemo, useState } from 'react';
 import { Activity, BadgeCheck, ShoppingBag, Sparkles, TrendingUp, Wrench } from 'lucide-react';
 import type { RepairModel } from '@/lib/iphone-repair-catalog';
@@ -100,10 +101,9 @@ export default function PhoneCheckFlow({
           <p className="home-section-kicker">
             <Activity size={14} /> Phone Check
           </p>
-          <h1 className="title-with-underline">Health score & market worth</h1>
+          <h1 className="title-with-underline">Check your iPhone’s value</h1>
           <p>
-            {storeName}: choose brand, then model, then condition details. Get a health score, market worth band,
-            and buy/repair suggestions. Final repair quote comes after inspection.
+            Choose your model and describe its condition. {storeName} will estimate its health score and resale value in Pakistan.
           </p>
           <div className="phone-check-hero-trust">
             <span><BadgeCheck size={15} /> Instant assessment</span>
@@ -113,17 +113,19 @@ export default function PhoneCheckFlow({
         <div className="phone-check-hero-art" aria-hidden="true">
           <div className="phone-check-hero-orbit" />
           <div className="phone-check-hero-device"><span className="phone-check-hero-island" /><span className="phone-check-hero-heart">92</span><small>HEALTH</small><i /><i /><i /></div>
-          <div className="phone-check-score-card"><span>Estimated score</span><strong>9.2<span>/10</span></strong><em>Excellent condition</em></div>
+          <div className="phone-check-score-card"><span>Example score</span><strong>92<span>/100</span></strong><em>Excellent condition</em></div>
         </div>
       </div>
 
-      <div className="repair-panel">
+      <ServiceSteps current={estimate ? 2 : selectedModel ? 1 : 0}
+        steps={[[ 'phone-device', 'Device' ], [ 'phone-check-condition', 'Condition' ], [ 'phone-check-result', 'Score' ]]} />
+      <div className="repair-panel" id="phone-device">
         <header className="repair-panel-head">
           <p className="repair-panel-kicker">Select</p>
           <h2>
             Brand & <span className="section-title-accent">model</span>
           </h2>
-          <p className="repair-panel-sub">Apple is available now. Other brands are listed as Coming soon.</p>
+          <p className="repair-panel-sub">Select Apple to see supported iPhone models.</p>
         </header>
 
         <div className="phone-check-selects">

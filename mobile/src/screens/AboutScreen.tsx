@@ -4,7 +4,6 @@ import {
   Alert,
   Platform,
   Image,
-  ImageBackground,
   Linking,
   Pressable,
 
@@ -84,7 +83,8 @@ export function AboutScreen() {
         </View>
 
         <ScrollView contentContainerStyle={styles.pad} showsVerticalScrollIndicator>
-          <ImageBackground source={heroSource} style={styles.hero} imageStyle={styles.heroImage}>
+          <View style={styles.hero}>
+            <Image source={heroSource} resizeMode="cover" style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} />
             <View style={styles.heroShade} />
             <View style={styles.heroCopy}>
               <View style={styles.kicker}>
@@ -107,7 +107,7 @@ export function AboutScreen() {
                 </Pressable>
               </View>
             </View>
-          </ImageBackground>
+          </View>
 
           <View style={[styles.sectionCard, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Text style={[styles.sectionTitle, { color: colors.ink }]}>Connect with us</Text>
@@ -245,7 +245,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     justifyContent: 'flex-end',
   },
-  heroImage: { resizeMode: 'cover' },
   heroShade: {
     ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(8, 28, 42, 0.72)',

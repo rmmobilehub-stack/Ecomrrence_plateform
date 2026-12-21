@@ -38,6 +38,8 @@ export async function checkForOtaUpdate(): Promise<void> {
     const update = manifest[platformKey];
     if (!update?.url || !Number.isFinite(update.version)) return;
 
+    // Android 1.1 includes all changes through OTA 3. Never reinstall a pre-release bundle.
+    if (platformKey === 'android' && update.version <= 3) return;
     const currentVersion = await hotUpdate.getCurrentVersion();
     if (update.version <= currentVersion) return;
 

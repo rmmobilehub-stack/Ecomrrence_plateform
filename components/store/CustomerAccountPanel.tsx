@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
-import { LogOut, Package, ShoppingBag, Wrench } from 'lucide-react';
+import { HeartPulse, LogOut, Package, ShoppingBag, Wrench } from 'lucide-react';
 import { storefrontPath } from '@/lib/storefront-paths';
 import { clearCustomerSessionCache } from '@/components/store/ensureCustomerLogin';
 import type { Order, RepairBooking } from '@/lib/types';
@@ -128,6 +128,10 @@ export default function CustomerAccountPanel({
         </button>
       </header>
 
+      <nav className="account-service-links" aria-label="Phone services">
+        <Link href={storefrontPath(slug, 'phone-check')}><HeartPulse size={19} />Check phone score</Link>
+        <Link href={repairHref}><Wrench size={19} />Book a repair</Link>
+      </nav>
       <div className="customer-stat-row">
         <div className="customer-stat-card">
           <span className="customer-stat-icon"><Package size={18} /></span>

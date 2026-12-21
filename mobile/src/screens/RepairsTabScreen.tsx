@@ -1,6 +1,6 @@
 import { RefreshScrollView as ScrollView } from '../components/PageRefresh';
 import { Text } from '../components/AppText';
-import { Image, ImageBackground, Pressable,  StatusBar, StyleSheet, View } from 'react-native';
+import { Image, Pressable,  StatusBar, StyleSheet, View } from 'react-native';
 import { useNavigation, type CompositeNavigationProp } from '@react-navigation/native';
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
@@ -42,7 +42,8 @@ export function RepairsTabScreen() {
         </View>
 
         <ScrollView contentContainerStyle={styles.pad} showsVerticalScrollIndicator={false}>
-          <ImageBackground source={repairHeroArt} style={styles.hero} imageStyle={styles.heroImage}>
+          <View style={styles.hero}>
+            <Image source={repairHeroArt} resizeMode="cover" style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} />
             <View style={styles.heroShade} />
             <View style={styles.heroCopy}>
               <View style={styles.kicker}>
@@ -67,7 +68,7 @@ export function RepairsTabScreen() {
                 </View>
               </View>
             </View>
-          </ImageBackground>
+          </View>
 
           <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.cardBorder }]}>
             <Text style={[styles.cardTitle, { color: colors.ink }]}>How booking works</Text>
@@ -133,7 +134,6 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
     justifyContent: 'flex-end',
   },
-  heroImage: { resizeMode: 'cover' },
   heroShade: {
     ...StyleSheet.absoluteFill,
     backgroundColor: 'rgba(8, 28, 42, 0.72)',

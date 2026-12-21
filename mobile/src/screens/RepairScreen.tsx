@@ -2,13 +2,14 @@ import { Text } from '../components/AppText';
 import { usePageEffect } from '../hooks/usePageEffect';
 import { KeyboardScrollView as ScrollView } from '../components/KeyboardScrollView';
 import { useEffect, useMemo, useState } from 'react';
-import { ImageBackground, Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Image, Modal, Pressable, StyleSheet, View } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { useNavigation, useRoute, type RouteProp } from '@react-navigation/native';
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { createRepairBooking, fetchDeviceEstimate, fetchRepairCatalog } from '../api';
 import { SelectField } from '../components/SelectField';
 import { useAuth } from '../context/AuthContext';
+import { useAppTheme } from '../context/ThemeContext';
 import { useStore } from '../context/StoreContext';
 import { ensureCustomerLogin, repairReturn } from '../ensureCustomerLogin';
 import { formatMoney } from '../money';
@@ -40,6 +41,7 @@ const BRANDS = [
 export function RepairScreen() {
   const navigation = useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { customer } = useAuth();
+  const { colors: palette } = useAppTheme();
   const { store, accent } = useStore();
   const [catalog, setCatalog] = useState<RepairCatalog | null>(null);
   const [brandId, setBrandId] = useState('');
@@ -196,7 +198,8 @@ export function RepairScreen() {
   return (
     <ScreenWrap>
       <ScrollView contentContainerStyle={styles.pad} keyboardShouldPersistTaps="handled">
-        <ImageBackground source={repairHeroArt} style={styles.repairHero} imageStyle={styles.repairHeroImage}>
+        <View style={styles.repairHero}>
+            <Image source={repairHeroArt} resizeMode="cover" style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} />
           <View style={styles.repairHeroShade} />
           <View style={styles.repairHeroCopy}>
             <View style={styles.repairKicker}><Icon name="construct-outline" size={15} color="#D7E7FF" /><Text style={styles.repairKickerText}>IPHONE DOORSTEP REPAIR</Text></View>
@@ -213,9 +216,9 @@ export function RepairScreen() {
               </Pressable>
             ) : null}
           </View>
-        </ImageBackground>
+        </View>
 
-        <Text style={styles.step}>1 · Device</Text>
+        <Text style={[styles.step, { color: palette.accentSoft }]}>1 · Device</Text>
         <SelectField
           label="Brand"
           placeholder="Select brand"
@@ -244,6 +247,9 @@ export function RepairScreen() {
             onChange={value => {
               setModelId(value);
               setColorId('');
+              setSimTypeId('');
+              setIssueId('');
+              setIssueDetail('');
               setEstimate(null);
             }}
           />
@@ -290,7 +296,7 @@ export function RepairScreen() {
 
         {issueId ? (
           <>
-            <Text style={styles.step}>6 · Condition & score</Text>
+            <Text style={[styles.step, { color: palette.accentSoft }]}>2 · Condition & score</Text>
             <ConditionFields condition={condition} setCondition={setCondition} />
             <PrimaryButton
               label={busy ? 'Calculating…' : estimate ? 'Update score' : 'Get score & market worth'}
@@ -300,7 +306,7 @@ export function RepairScreen() {
             />
             {estimate ? (
               <Card>
-                <Text style={styles.score}>
+                <Text style={[styles.score, { color: palette.ink }]}>
                   {estimate.scoreLabel} · {estimate.score}/100
                 </Text>
                 <Text style={{ color: accent, fontWeight: '800', fontSize: 17 }}>
@@ -313,7 +319,7 @@ export function RepairScreen() {
 
         {estimate ? (
           <>
-            <Text style={styles.step}>7 · Visit details</Text>
+            <Text style={[styles.step, { color: palette.accentSoft }]}>3 · Visit details</Text>
             <Field label="Name *" value={form.name} onChangeText={value => setForm({ ...form, name: value })} />
             <Field
               label="Phone *"
@@ -364,8 +370,8 @@ export function RepairScreen() {
 
       <Modal visible={priceModal} transparent animationType="fade" onRequestClose={() => setPriceModal(false)}>
         <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Price confirmed after inspection</Text>
+          <View style={[styles.modalCard, { backgroundColor: palette.card, borderColor: palette.line }]}>
+            <Text style={[styles.modalTitle, { color: palette.ink }]}>Price confirmed after inspection</Text>
             <PrimaryButton
               label="I understand — continue"
               color={accent}
@@ -376,7 +382,7 @@ export function RepairScreen() {
               }}
             />
             <Pressable onPress={() => setPriceModal(false)} style={styles.modalCancel}>
-              <Text style={styles.modalCancelText}>Cancel</Text>
+              <Text style={[styles.modalCancelText, { color: palette.accentSoft }]}>Cancel</Text>
             </Pressable>
           </View>
         </View>
@@ -384,16 +390,16 @@ export function RepairScreen() {
 
       <Modal visible={confirmModal} transparent animationType="fade" onRequestClose={() => setConfirmModal(false)}>
         <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Confirm repair booking?</Text>
+          <View style={[styles.modalCard, { backgroundColor: palette.card, borderColor: palette.line }]}>
+            <Text style={[styles.modalTitle, { color: palette.ink }]}>Confirm repair booking?</Text>
             <Muted>
               {model?.name} · {issue?.name}
               {estimate ? `\nScore ${estimate.score}/100` : ''}
-              {`\n${form.name} · ${form.city}`}
+              {`\n${form.name} · ${form.phone}\n${form.address}, ${form.city}`}
             </Muted>
-            <PrimaryButton label={busy ? 'Saving…' : 'Confirm booking'} color={accent} onPress={() => void submit()} />
+            <PrimaryButton disabled={busy} label={busy ? 'Saving…' : 'Confirm booking'} color={accent} onPress={() => void submit()} />
             <Pressable onPress={() => setConfirmModal(false)} style={styles.modalCancel}>
-              <Text style={styles.modalCancelText}>Back</Text>
+              <Text style={[styles.modalCancelText, { color: palette.accentSoft }]}>Back</Text>
             </Pressable>
           </View>
         </View>
@@ -423,7 +429,6 @@ export function RepairDoneScreen() {
 const styles = StyleSheet.create({
   pad: { padding: space, gap: 10, paddingBottom: 48 },
   repairHero: { minHeight: 330, borderRadius: 22, overflow: 'hidden', justifyContent: 'flex-end', marginBottom: 8 },
-  repairHeroImage: { resizeMode: 'cover' },
   repairHeroShade: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(2, 16, 34, 0.68)' },
   repairHeroCopy: { padding: 18, gap: 11 },
   repairKicker: { alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, borderRadius: 999, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: 'rgba(218, 239, 255, 0.14)', borderWidth: 1, borderColor: 'rgba(150, 213, 255, 0.45)' },
