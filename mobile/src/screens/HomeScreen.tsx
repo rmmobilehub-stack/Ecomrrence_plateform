@@ -130,7 +130,6 @@ export function HomeScreen() {
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator>
           <View style={styles.hero}>
             <Image source={slide.art} style={styles.heroImage} />
-            <View style={styles.heroShade} />
             <View style={styles.heroCopy}>
               <Text style={styles.heroLabel}>{store?.name || 'RM Mobile Hub'}</Text>
               <Text style={styles.headline}>{slide.title}</Text>
@@ -313,12 +312,11 @@ const styles = StyleSheet.create({
   logo: { width: 44, height: 44, borderRadius: 14 },
   brandName: { color: '#F4F8FF', fontSize: 17, fontWeight: '800' },
   scroll: { paddingBottom: 120 },
-  hero: { marginHorizontal: 16, minHeight: 360, borderRadius: 22, overflow: 'hidden', backgroundColor: '#061D34', position: 'relative' },
-  heroImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%', resizeMode: 'cover' },
-  heroShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(6, 29, 52, 0.48)' },
-  heroCopy: { position: 'absolute', right: 20, bottom: 56, left: 20, gap: 10 },
+  hero: { marginHorizontal: 16, borderRadius: 22, overflow: 'hidden', backgroundColor: '#061D34' },
+  heroImage: { width: '100%', height: 190, resizeMode: 'contain', backgroundColor: '#061D34' },
+  heroCopy: { padding: 20, gap: 10 },
   heroLabel: { color: '#87EAFF', fontSize: 13, fontWeight: '700' },
-  controls: { position: 'absolute', right: 18, bottom: 14, left: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingBottom: 8 },
   control: { flex: 1, maxWidth: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   indicator: { width: 30, height: 4, borderRadius: 4, backgroundColor: '#537089' },
   current: { backgroundColor: '#75E6FF' },

@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo } from 'react';
-import { lightColors, type ThemeColors, type ThemeMode } from '../theme';
+import { darkColors, type ThemeColors, type ThemeMode } from '../theme';
 
 type ThemeContextValue = {
   mode: ThemeMode;
@@ -12,15 +12,18 @@ type ThemeContextValue = {
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const mode: ThemeMode = 'light';
+  // The native storefront opens in the classic dark navy theme by default.
+  // This keeps the APK aligned with the original mobile experience while the
+  // website remains free to use its light storefront surface.
+  const mode: ThemeMode = 'dark';
   const setMode = useCallback(() => undefined, []);
   const toggleTheme = useCallback(() => undefined, []);
 
   const value = useMemo<ThemeContextValue>(
     () => ({
       mode,
-      isDark: false,
-      colors: lightColors,
+      isDark: true,
+      colors: darkColors,
       setMode,
       toggleTheme,
     }),
