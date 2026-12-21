@@ -182,7 +182,7 @@ export function ProductScreen() {
               style={styles.hero}
               accessibilityRole="button"
               accessibilityLabel="Open product image">
-              <Image source={{ uri: thumbUri }} style={styles.hero} resizeMode="contain" />
+                <Image source={{ uri: thumbUri }} style={styles.heroImage} resizeMode="cover" />
               <View style={[styles.zoomHint, { backgroundColor: isDark ? 'rgba(4, 17, 36, 0.7)' : 'rgba(18, 56, 78, 0.55)' }]}>
                 <Text style={styles.zoomHintText}>Tap to view</Text>
               </View>
@@ -208,7 +208,7 @@ export function ProductScreen() {
                     backgroundColor: isDark ? '#08182F' : colors.card,
                   },
                 ]}>
-                <Image source={{ uri }} style={styles.thumbImg} resizeMode="contain" />
+                <Image source={{ uri }} style={styles.thumbImg} resizeMode="cover" />
               </Pressable>
             ))}
           </ScrollView>
@@ -369,6 +369,7 @@ const styles = StyleSheet.create({
   stockBadgeOk: { left: undefined, right: 12 },
   badgeText: { color: '#fff', fontSize: 12, fontWeight: '800' },
   hero: { width: '100%', height: '100%' },
+  heroImage: { width: '100%', height: '100%' },
   zoomHint: { position: 'absolute', right: 10, bottom: 10, paddingHorizontal: 9, paddingVertical: 5, borderRadius: 999 },
   zoomHintText: { color: '#FFFFFF', fontSize: 11, fontWeight: '700' },
   thumbs: { gap: 8 },

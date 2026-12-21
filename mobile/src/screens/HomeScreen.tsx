@@ -6,7 +6,6 @@ import {
   ActivityIndicator,
   AccessibilityInfo,
   Image,
-  useWindowDimensions,
   Pressable,
   StatusBar,
   StyleSheet,
@@ -61,7 +60,6 @@ export function HomeScreen() {
   >();
   const { store, currency } = useStore();
   const { colors, isDark } = useAppTheme();
-  const { width } = useWindowDimensions();
   const [loading, setLoading] = useState(true);
   const [loadFailed, setLoadFailed] = useState(false);
   const [featured, setFeatured] = useState<Product[]>([]);
@@ -131,6 +129,8 @@ export function HomeScreen() {
         {loading && <ActivityIndicator accessibilityLabel="Loading home" color={colors.accent} />}
         <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator>
           <View style={styles.hero}>
+            <Image source={slide.art} style={styles.heroImage} />
+            <View style={styles.heroShade} />
             <View style={styles.heroCopy}>
               <Text style={styles.heroLabel}>{store?.name || 'RM Mobile Hub'}</Text>
               <Text style={styles.headline}>{slide.title}</Text>
@@ -138,7 +138,6 @@ export function HomeScreen() {
                 <Text style={styles.primaryText}>{slide.action} →</Text>
               </Pressable>
             </View>
-            <Image source={slide.art} style={[styles.heroImage, { height: (width - 32) / 2 }]} />
             <View style={styles.controls}>
               {slides.map((item, i) => (
                 <Pressable key={item.art} accessibilityRole="button" accessibilityLabel={item.title}
@@ -146,10 +145,6 @@ export function HomeScreen() {
                   <View style={[styles.indicator, active === i && styles.current]} />
                 </Pressable>
               ))}
-              <Pressable accessibilityRole="button" accessibilityLabel={paused ? 'Play banners' : 'Pause banners'}
-                style={styles.control} onPress={() => setPaused(value => !value)}>
-                <Icon name={paused ? 'play' : 'pause'} color="#fff" size={18} />
-              </Pressable>
             </View>
           </View>
           <View style={styles.section}>
@@ -195,7 +190,7 @@ export function HomeScreen() {
                       ]}
                       onPress={() => navigation.navigate('Product', { productId: product.id })}>
                       {thumb ? (
-                        <Image source={{ uri: thumb }} style={[styles.productThumb, { backgroundColor: colors.bg }]} resizeMode="contain" />
+                        <Image source={{ uri: thumb }} style={[styles.productThumb, { backgroundColor: colors.bg }]} resizeMode="cover" />
                       ) : (
                         <View style={[styles.productThumb, { backgroundColor: isDark ? '#08182F' : '#E6F6FF' }]} />
                       )}
@@ -318,11 +313,12 @@ const styles = StyleSheet.create({
   logo: { width: 44, height: 44, borderRadius: 14 },
   brandName: { color: '#F4F8FF', fontSize: 17, fontWeight: '800' },
   scroll: { paddingBottom: 120 },
-  hero: { marginHorizontal: 16, borderRadius: 22, overflow: 'hidden', backgroundColor: '#061D34' },
-  heroImage: { width: '100%', resizeMode: 'cover' },
-  heroCopy: { padding: 20, gap: 10 },
+  hero: { marginHorizontal: 16, minHeight: 360, borderRadius: 22, overflow: 'hidden', backgroundColor: '#061D34', position: 'relative' },
+  heroImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%', resizeMode: 'cover' },
+  heroShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(6, 29, 52, 0.48)' },
+  heroCopy: { position: 'absolute', right: 20, bottom: 56, left: 20, gap: 10 },
   heroLabel: { color: '#87EAFF', fontSize: 13, fontWeight: '700' },
-  controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
+  controls: { position: 'absolute', right: 18, bottom: 14, left: 18, flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
   control: { flex: 1, maxWidth: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   indicator: { width: 30, height: 4, borderRadius: 4, backgroundColor: '#537089' },
   current: { backgroundColor: '#75E6FF' },

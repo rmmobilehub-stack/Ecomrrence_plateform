@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowRight, ChevronLeft, ChevronRight, Pause, Play } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
 type Slide = { image: string; href: string; label: string; title: string; description: string; action: string };
 
@@ -38,14 +38,9 @@ export default function HeroBannerSlider({ slides }: { slides: Slide[] }) {
       <p>{slide.description}</p>
       <Link href={slide.href}>{slide.action} <ArrowRight size={18} /></Link>
     </div>
-    {slides.length > 1 && <div className="hub-controls">
-      <button aria-label="Previous banner" onClick={() => select(current - 1)}><ChevronLeft size={18}/></button>
+    {slides.length > 1 && <div className="hub-controls" aria-label="Banner slides">
       {slides.map(({ label, image }, index) =>
         <button key={image + index} aria-label={label} aria-current={index === current} onClick={() => select(index)} />)}
-      <button aria-label="Next banner" onClick={() => select(current + 1)}><ChevronRight size={18}/></button>
-      <button aria-label={playing ? 'Pause banners' : 'Play banners'} onClick={() => setPlaying(!playing)}>
-        {playing ? <Pause size={15}/> : <Play size={15}/>}
-      </button>
     </div>}
   </section>;
 }

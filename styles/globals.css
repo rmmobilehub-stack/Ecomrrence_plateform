@@ -10500,6 +10500,35 @@ a.store-about-contact-row:hover {
   .hub-home .featured-products-grid .quick-add-btn { font-size:12px; padding:8px 4px; gap:4px; min-height:40px; }
 }
 
+/* Final storefront media polish: keep banner copy and artwork in one card. */
+.hub-controls { left: 50%; transform: translateX(-50%); gap: 6px; }
+.hub-controls button { margin: 0 !important; }
+.hub-controls button[aria-current] { width: 22px; height: 20px; }
+.hub-controls button[aria-current]::before { height: 4px; }
+.hub-banner img { object-position: center; }
+.hub-about > img { object-position: center; opacity: .72; }
+.hub-about::before { background: linear-gradient(100deg, rgba(6,29,52,.95) 8%, rgba(6,29,52,.82) 48%, rgba(6,29,52,.58) 100%); }
+.hub-story p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.product-image-zoom { aspect-ratio: 1 / 1; }
+.product-image-zoom .product-main-image { height: 100%; object-fit: cover; }
+.product-description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+@media (max-width: 760px) {
+  .hub-banner {
+    min-height: clamp(500px, 132vw, 650px);
+    padding: 32px 5% 94px;
+    display: flex;
+    align-items: flex-end;
+  }
+  .hub-banner img { inset: 0; height: 100%; object-position: center; }
+  .hub-banner::before { background: linear-gradient(180deg, rgba(6,29,52,.12) 0%, rgba(6,29,52,.28) 38%, rgba(6,29,52,.96) 100%); }
+  .hub-copy { width: 100%; min-height: 0; position: relative; z-index: 1; }
+  .hub-banner .hub-copy h1 { max-width: 12ch; margin: 12px 0; }
+  .hub-banner .hub-copy p { max-width: 34ch; }
+  .hub-copy a { margin-top: 16px; }
+  .hub-controls { bottom: 16px; }
+  .hub-about { min-height: 330px; }
+}
+
 /* Shared palette for the main storefront */
 .storefront-shell {
   --hub-navy:#061d34;
@@ -10698,4 +10727,25 @@ a.store-about-contact-row:hover {
   .hub-about a { font-size:13px; gap:6px; }
   .hub-connect > a { padding:0 8px; }
   .hub-home .hub-story p { font-size:14px; }
+}
+
+/* Storefront final overrides (kept last so desktop/mobile media rules stay consistent). */
+.storefront-shell[data-hub] .hub-controls { left: 50%; right: auto; transform: translateX(-50%); gap: 6px; }
+.storefront-shell[data-hub] .hub-controls button { margin: 0 !important; }
+.storefront-shell[data-hub] .hub-controls button[aria-current] { width: 22px; height: 20px; }
+.storefront-shell[data-hub] .hub-about > img { opacity: .72; object-position: center; }
+.storefront-shell[data-hub] .hub-about::before { background: linear-gradient(100deg, rgba(6,29,52,.95) 8%, rgba(6,29,52,.82) 48%, rgba(6,29,52,.58) 100%); }
+.storefront-shell[data-hub] .hub-story p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.storefront-shell[data-hub] .product-image-zoom { aspect-ratio: 1 / 1; }
+.storefront-shell[data-hub] .product-image-zoom .product-main-image { height: 100%; object-fit: cover; }
+.storefront-shell[data-hub] .product-description { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden; }
+@media (max-width: 760px) {
+  .storefront-shell[data-hub] .hub-banner { min-height: clamp(500px, 132vw, 650px); padding: 32px 5% 94px; display: flex; align-items: flex-end; }
+  .storefront-shell[data-hub] .hub-banner img { inset: 0; height: 100%; object-position: center; }
+  .storefront-shell[data-hub] .hub-banner::before { background: linear-gradient(180deg, rgba(6,29,52,.12) 0%, rgba(6,29,52,.28) 38%, rgba(6,29,52,.96) 100%); }
+  .storefront-shell[data-hub] .hub-copy { width: 100%; min-height: 0; position: relative; z-index: 1; }
+  .storefront-shell[data-hub] .hub-banner .hub-copy h1 { max-width: 12ch; margin: 12px 0; }
+  .storefront-shell[data-hub] .hub-copy a { margin-top: 16px; }
+  .storefront-shell[data-hub] .hub-controls { bottom: 16px; }
+  .storefront-shell[data-hub] .hub-about { min-height: 330px; }
 }
