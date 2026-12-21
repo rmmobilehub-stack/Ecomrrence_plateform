@@ -13,7 +13,7 @@ import WhatsAppButton from '@/components/store/WhatsAppButton';
 import Reveal from '@/components/store/Reveal';
 import { calculateProductPrice } from '@/lib/pricing';
 import { createWhatsAppUrl, isValidWhatsAppNumber, normalizeWhatsAppNumber } from '@/lib/whatsapp';
-import { storefrontPath } from '@/lib/storefront-paths';
+import { defaultStoreSlug, storefrontPath } from '@/lib/storefront-paths';
 
 const DEFAULT_STOREFRONT_HERO_BANNER = '/storefront/hero-tech-accessories-banner.jpg';
 
@@ -53,7 +53,6 @@ export default async function StoreHome({ params }: { params: { storeSlug: strin
   const contactPhone = (store.contactPhone || '').trim();
   const contactEmail = (store.contactEmail || '').trim();
   const contactAddress = (store.contactAddress || '').trim();
-  const hasConnectDetails = Boolean(contactPhone || contactEmail || contactAddress || isValidWhatsAppNumber(store.whatsappNumber));
   const phoneHref = contactPhone
     ? `tel:+${normalizeWhatsAppNumber(contactPhone) || contactPhone.replace(/\D/g, '')}`
     : '';
@@ -69,6 +68,28 @@ export default async function StoreHome({ params }: { params: { storeSlug: strin
     { image: '/storefront/feature-score.jpg', href: phoneCheckHref, title: 'Phone condition score', label: 'Phone check', description: 'Check your iPhone’s condition and see how it scores before you buy or sell.', action: 'Check my phone' },
     { image: '/storefront/feature-repair.jpg', href: repairHref, title: 'Doorstep iPhone repair', label: 'Repair service', description: 'Tell us what’s wrong and book a technician to repair your iPhone at your address.', action: 'Book a repair' },
   ];
+  const productLink = (pattern: RegExp) => {
+    const product = activeProducts.find(item => item.stock > 0 && pattern.test(item.name));
+    return product ? storefrontPath(store.slug, `products/${product.id}`) : shopHref;
+  };
+  const chargingSlides = store.slug === defaultStoreSlug ? [
+    {
+      image: '/storefront/rm-mobile-hub-hero-adapter.webp',
+      label: 'Fast charging',
+      title: 'Power up with USB-C.',
+      description: 'Pair a compact 20W adapter with the right cable for your iPhone.',
+      href: productLink(/20w.*(3.pin|uk).*charger/i),
+      action: 'Shop chargers',
+    },
+    {
+      image: '/storefront/rm-mobile-hub-hero-wireless.webp',
+      label: 'Wireless charging',
+      title: 'Charge without the clutter.',
+      description: 'Keep your iPhone within reach with a magnetic charger for your desk or bedside.',
+      href: productLink(/wireless charger|charging stand/i),
+      action: 'Explore charging',
+    },
+  ] : [];
   const slides = [{
     image: store.banner || DEFAULT_STOREFRONT_HERO_BANNER,
     label: store.name,
@@ -76,8 +97,14 @@ export default async function StoreHome({ params }: { params: { storeSlug: strin
     description: store.description || 'Explore chargers, cables and protective cases for your iPhone.',
     href: shopHref,
     action: store.heroCtaLabel || 'Shop collection',
-  }, ...services];
+  }, ...services, ...chargingSlides];
   const aboutImage = store.aboutImage || productImages[0] || '';
+  const contacts = [
+    { label: 'Call us', href: phoneHref, Icon: Phone },
+    { label: 'Email', href: contactEmail ? `mailto:${contactEmail}` : '', Icon: Mail },
+    { label: 'Directions', href: mapsHref, Icon: MapPin },
+    { label: 'WhatsApp', href: whatsappHref, Icon: MessageCircle },
+  ].filter(contact => contact.href);
   const socialOptions: { key: keyof Store['socialLinks']; label: string; Icon: LucideIcon }[] = [
     { key: 'instagram', label: 'Instagram', Icon: Instagram },
     { key: 'facebook', label: 'Facebook', Icon: Facebook },
@@ -136,56 +163,31 @@ export default async function StoreHome({ params }: { params: { storeSlug: strin
       <a href={whatsappHref || aboutHref}><MessageCircle />Talk to our team</a>
     </nav>
 
-    <section className="store-about-modern" id="about">
-      {aboutImage ? <img className="store-about-modern-bg" src={aboutImage} alt="" loading="lazy" decoding="async"/> : <div className="store-about-modern-placeholder"><span>{store.name.charAt(0)}</span></div>}
-      <div className="store-about-modern-shade"/>
-      <Reveal className="store-about-modern-content" delay={60}>
-        <p className="store-about-modern-kicker"><Sparkles size={14}/> About {store.name}</p>
-        <h2 className="title-with-underline title-on-dark">{formatSectionTitle(store.aboutTitle || `Meet ${store.name}.`, 2)}</h2>
+    <section className="hub-about" id="about" aria-labelledby="about-heading">
+      {aboutImage && <img src={aboutImage} alt="" loading="lazy" decoding="async" />}
+      <div className="hub-story">
+        <span><Sparkles size={15} /> About {store.name}</span>
+        <h2 id="about-heading">{store.aboutTitle || `Meet ${store.name}.`}</h2>
         <p>{store.aboutDescription || store.description || `Accessories, phone check and doorstep repair from ${store.name}.`}</p>
-        <div className="store-about-connect">
-          <p className="store-about-connect-title">Connect with us</p>
-          <p className="store-about-connect-hint">Accessories, phone check or doorstep repair.</p>
-          {hasConnectDetails ? (
-            <div className="store-about-contact store-about-contact-actions">
-              {contactPhone && phoneHref ? (
-                <a className="store-about-contact-row" href={phoneHref}>
-                  <span className="store-about-contact-icon"><Phone size={17}/></span>
-                  <span><em>Call our team</em></span>
-                </a>
-              ) : null}
-              {contactEmail ? (
-                <a className="store-about-contact-row" href={`mailto:${contactEmail}`}>
-                  <span className="store-about-contact-icon"><Mail size={17}/></span>
-                  <span><em>Send us an email</em></span>
-                </a>
-              ) : null}
-              {contactAddress && mapsHref ? (
-                <a className="store-about-contact-row" href={mapsHref} target="_blank" rel="noreferrer">
-                  <span className="store-about-contact-icon"><MapPin size={17}/></span>
-                  <span><em>Get directions to our store</em></span>
-                </a>
-              ) : null}
-              {whatsappHref ? (
-                <a className="store-about-contact-row is-whatsapp" href={whatsappHref} rel="noreferrer">
-                  <span className="store-about-contact-icon"><MessageCircle size={17}/></span>
-                  <span><em>Chat with us on WhatsApp</em></span>
-                </a>
-              ) : null}
-            </div>
-          ) : null}
-          {socials.length > 0 ? (
-            <div className="store-socials store-about-socials">
-              <span>Social</span>
-              <div>{socials.map(({ key, label, Icon, href }) => <a key={key} href={href} target="_blank" rel="noreferrer" aria-label={label} title={label}><Icon size={18}/></a>)}</div>
-            </div>
-          ) : null}
+        <div className="hub-story-actions">
+          <Link href={shopHref}>Shop accessories <ArrowRight size={15} /></Link>
+          <Link href={repairHref}>Book repair <ArrowRight size={15} /></Link>
         </div>
-        <div className="store-about-modern-actions">
-          <Link className="btn btn-primary" href={shopHref}>Explore the collection <ArrowRight size={17}/></Link>
-          <Link className="btn btn-secondary" href={repairHref}>Book repair <ArrowRight size={17}/></Link>
-        </div>
-      </Reveal>
+      </div>
+      {(contacts.length > 0 || socials.length > 0) && (
+        <nav className="hub-connect" aria-label={`Contact ${store.name}`}>
+          {contacts.map(({ label, Icon, href }) => (
+            <a key={label} href={href} target={href === mapsHref ? '_blank' : undefined} rel="noreferrer">
+              <Icon size={17} />{label}
+            </a>
+          ))}
+          {socials.length > 0 && <div>
+            {socials.map(({ key, label, Icon, href }) => (
+              <a key={key} href={href} target="_blank" rel="noreferrer" aria-label={label}><Icon size={18} /></a>
+            ))}
+          </div>}
+        </nav>
+      )}
     </section>
 
     <section className="store-journey store-journey-stream">

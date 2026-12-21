@@ -19,6 +19,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { fetchProducts } from '../api';
 import { useStore } from '../context/StoreContext';
 import { useAppTheme } from '../context/ThemeContext';
+import { AboutCard } from '../components/AboutCard';
 import { HeaderActions } from '../components/HeaderActions';
 import { resolveMediaUrl } from '../media';
 import { formatMoney } from '../money';
@@ -78,7 +79,12 @@ export function HomeScreen() {
 
   const heroTitle = store?.heroTitle || 'Protection and power for every iPhone.';
   const ctaLabel = store?.heroCtaLabel || 'Shop accessories';
-  const slides = [{ title: heroTitle, action: ctaLabel, screen: 'Shop' as const, art: heroArt }, ...services];
+  const slides = [
+    { title: heroTitle, action: ctaLabel, screen: 'Shop', art: heroArt },
+    ...services,
+    { title: 'Power up with USB-C.', action: 'Shop chargers', screen: 'Shop', art: require('../assets/hero-adapter.jpg') },
+    { title: 'Charge without the clutter.', action: 'Explore charging', screen: 'Shop', art: require('../assets/hero-wireless.jpg') },
+  ] as const;
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(true);
   const focused = useIsFocused();
@@ -94,8 +100,6 @@ export function HomeScreen() {
     const timer = setTimeout(() => setActive((active + 1) % slides.length), 5000);
     return () => clearTimeout(timer);
   }, [active, focused, paused, slides.length]);
-  const aboutTitle = store?.aboutTitle || `Meet ${store?.name || 'RM Mobile Hub'}.`;
-
   const openTarget = (target: HomeNavTarget) => {
     if (target.kind === 'tab') {
       navigation.navigate(target.screen);
@@ -137,7 +141,7 @@ export function HomeScreen() {
             <Image source={slide.art} style={[styles.heroImage, { height: (width - 32) / 2 }]} />
             <View style={styles.controls}>
               {slides.map((item, i) => (
-                <Pressable key={item.screen} accessibilityRole="button" accessibilityLabel={item.title}
+                <Pressable key={item.art} accessibilityRole="button" accessibilityLabel={item.title}
                   accessibilityState={{ selected: active === i }} onPress={() => setActive(i)} style={styles.control}>
                   <View style={[styles.indicator, active === i && styles.current]} />
                 </Pressable>
@@ -153,7 +157,7 @@ export function HomeScreen() {
             {services.map(item => (
               <Pressable key={item.screen} accessibilityRole="button" onPress={() => navigation.navigate(item.screen)}>
                 <View style={styles.service}>
-            <Image source={item.art} resizeMode="cover" style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} />
+                  <Image source={item.art} resizeMode="cover" style={[StyleSheet.absoluteFill, { width: '100%', height: '100%' }]} />
                   <View style={styles.serviceCopy}>
                     <Text style={styles.serviceTitle}>{item.title}</Text>
                     <Text style={styles.heroLabel}>{item.action} →</Text>
@@ -215,28 +219,8 @@ export function HomeScreen() {
             )}
           </View>
 
-          <View
-            style={[
-              styles.section,
-              styles.aboutCard,
-              { backgroundColor: colors.card, borderColor: colors.cardBorder },
-            ]}>
-            <Text style={[styles.kicker, { color: colors.accentSoft }]}>About {store?.name || 'RM Mobile Hub'}</Text>
-            <Text style={[styles.aboutTitle, { color: colors.ink }]} numberOfLines={2}>
-              {aboutTitle}
-            </Text>
-            <View style={styles.aboutActions}>
-              <Pressable
-                onPress={() => navigation.navigate('About')}
-                style={[styles.ghostBtn, { borderColor: colors.cardBorder }]}>
-                <Text style={[styles.ghostText, { color: colors.ink }]}>Learn more →</Text>
-              </Pressable>
-              <Pressable
-                onPress={() => navigation.navigate('Repairs')}
-                style={[styles.ghostBtn, { borderColor: colors.cardBorder }]}>
-                <Text style={[styles.ghostText, { color: colors.ink }]}>Repairs →</Text>
-              </Pressable>
-            </View>
+          <View style={styles.section}>
+            <AboutCard onShop={() => navigation.navigate('Shop')} onRepair={() => navigation.navigate('Repairs')} />
           </View>
 
           <View style={styles.section}>
@@ -339,7 +323,7 @@ const styles = StyleSheet.create({
   heroCopy: { padding: 20, gap: 10 },
   heroLabel: { color: '#87EAFF', fontSize: 13, fontWeight: '700' },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  control: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
+  control: { flex: 1, maxWidth: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
   indicator: { width: 30, height: 4, borderRadius: 4, backgroundColor: '#537089' },
   current: { backgroundColor: '#75E6FF' },
   service: { aspectRatio: 2.2, justifyContent: 'center', borderRadius: 18, overflow: 'hidden', backgroundColor: '#061D34' },
@@ -377,7 +361,6 @@ const styles = StyleSheet.create({
   kicker: { color: '#4DA3FF', fontSize: 11, fontWeight: '800', letterSpacing: 1 },
   sectionTitle: { color: '#F7FBFF', fontSize: 20, fontWeight: '800', lineHeight: 26 },
   sectionSub: { fontSize: 13, lineHeight: 19, marginTop: -2, marginBottom: 4 },
-  aboutTitle: { color: '#F7FBFF', fontSize: 17, fontWeight: '800', lineHeight: 23 },
   accent: { color: '#4DA3FF' },
   link: { color: '#8EC8FF', fontWeight: '700', marginTop: 4 },
   empty: { color: '#A8C0DA', fontSize: 13 },
@@ -434,22 +417,6 @@ const styles = StyleSheet.create({
   journeyTitle: { fontWeight: '800', fontSize: 17 },
   journeyBlurb: { fontSize: 13, lineHeight: 18 },
   journeyGo: { marginTop: 2, fontWeight: '800', fontSize: 13 },
-  aboutCard: {
-    marginHorizontal: 16,
-    marginTop: 22,
-    padding: 16,
-    borderRadius: 18,
-    borderWidth: 1,
-  },
-  aboutActions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 4 },
-  ghostBtn: {
-    alignSelf: 'flex-start',
-    paddingVertical: 9,
-    paddingHorizontal: 14,
-    borderRadius: 18,
-    borderWidth: 1,
-  },
-  ghostText: { fontWeight: '700', fontSize: 13 },
   ctaCard: {
     marginHorizontal: 16,
     marginTop: 22,

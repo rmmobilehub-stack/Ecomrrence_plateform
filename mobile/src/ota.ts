@@ -16,7 +16,7 @@ type OtaManifest = {
 
 // Only install Android bundles from the app's own versioned release feed.
 export function androidBundleUrl(update: OtaManifestPlatform) {
-  if (!Number.isSafeInteger(update.version) || update.version <= 3) return null;
+  if (!Number.isSafeInteger(update.version) || update.version <= 5) return null;
   const path = `/mobile-ota/android-v${update.version}.zip`;
   return update.url === path ? resolveUrl(path) : null;
 }
