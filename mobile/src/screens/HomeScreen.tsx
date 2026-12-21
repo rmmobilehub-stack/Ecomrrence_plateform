@@ -313,8 +313,10 @@ const styles = StyleSheet.create({
   logo: { width: 44, height: 44, borderRadius: 14 },
   brandName: { color: '#F4F8FF', fontSize: 17, fontWeight: '800' },
   scroll: { paddingBottom: 120 },
-  hero: { marginHorizontal: 16, minHeight: 360, borderRadius: 22, overflow: 'hidden', backgroundColor: '#061D34', position: 'relative' },
-  heroImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%', resizeMode: 'cover' },
+  // Keep every slide at one predictable mobile height; the old minHeight let
+  // absolute artwork stretch into a very tall cropped banner on some devices.
+  hero: { marginHorizontal: 16, height: 620, borderRadius: 22, overflow: 'hidden', backgroundColor: '#061D34', position: 'relative' },
+  heroImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%', resizeMode: 'contain', backgroundColor: '#061D34' },
   heroShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(4, 22, 43, 0.54)' },
   heroCopy: { position: 'absolute', right: 20, bottom: 56, left: 20, gap: 8, paddingTop: 22 },
   heroLabel: { color: '#87EAFF', fontSize: 13, fontWeight: '700' },

@@ -1,9 +1,9 @@
 {
   "android": {
-    "version": 8,
-    "url": "/mobile-ota/android-v8.zip",
-    "notes": "Overlay banner text on full hero artwork",
-    "publishedAt": "2026-12-21T17:20:50.897Z"
+    "version": 9,
+    "url": "/mobile-ota/android-v9.zip",
+    "notes": "Fixed banner height and full image fit on mobile",
+    "publishedAt": "2026-12-21T17:31:12.118Z"
   },
   "ios": {
     "version": 0,
