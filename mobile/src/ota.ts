@@ -74,8 +74,10 @@ export async function checkForOtaUpdate(): Promise<boolean> {
     await hotUpdate.downloadBundleUri(ReactNativeBlobUtil, url, update.version, {
       // Android default looks for *.bundle (index.android.bundle); iOS needs .jsbundle
       extensionBundle: Platform.OS === 'ios' ? '.jsbundle' : '.bundle',
-      // Android loads the staged bundle on the next cold start, preserving active forms.
-      restartAfterInstall: platformKey === 'ios',
+      // Apply immediately after the bundle is staged. Android previously kept
+      // showing the old bundle because this was false and the app was not
+      // actually restarted after download.
+      restartAfterInstall: true,
       restartDelay: 400,
       metadata: {
         notes: update.notes || '',

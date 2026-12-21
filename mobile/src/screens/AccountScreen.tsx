@@ -27,9 +27,13 @@ export function AccountScreen() {
     const status = await getOtaUpdateStatus();
     if (!status.available) setUpdateText('You have the latest version');
     else {
-      await checkForOtaUpdate();
-      setUpdateText(`Update ${status.latest} downloaded. Reopen the app to apply it.`);
-      Alert.alert('Update ready', 'The latest app update has been downloaded. Close and reopen the app to apply it.');
+      const installed = await checkForOtaUpdate();
+      if (installed) {
+        setUpdateText(`Update ${status.latest} downloaded. Applying now…`);
+        Alert.alert('Update ready', 'The latest update was downloaded. The app will restart to apply it.');
+      } else {
+        setUpdateText('Update could not be downloaded. Please try again.');
+      }
     }
     setChecking(false);
   };
