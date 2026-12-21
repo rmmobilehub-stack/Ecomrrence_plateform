@@ -1,9 +1,9 @@
 {
   "android": {
-    "version": 10,
-    "url": "/mobile-ota/android-v10.zip",
-    "notes": "Set banner to correct mobile dp height for full-screen devices",
-    "publishedAt": "2026-12-21T17:36:46.588Z"
+    "version": 11,
+    "url": "/mobile-ota/android-v11.zip",
+    "notes": "Use full-cover hero artwork so mobile banner matches web composition",
+    "publishedAt": "2026-12-21T17:46:51.752Z"
   },
   "ios": {
     "version": 0,
