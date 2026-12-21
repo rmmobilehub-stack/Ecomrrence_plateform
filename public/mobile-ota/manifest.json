@@ -1,9 +1,9 @@
 {
   "android": {
-    "version": 3,
-    "url": "/mobile-ota/android-v3.zip",
-    "notes": "Balanced medium highlights slider speed with manual swipe",
-    "publishedAt": "2026-10-23T12:36:18.608Z"
+    "version": 4,
+    "url": "/mobile-ota/android-v4.zip",
+    "notes": "Storefront redesign, phone score, repairs, order history and checkout improvements",
+    "publishedAt": "2026-12-21T12:08:05.623Z"
   },
   "ios": {
     "version": 0,

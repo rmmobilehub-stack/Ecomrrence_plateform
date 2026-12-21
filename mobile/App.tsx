@@ -7,7 +7,7 @@ import { CartProvider } from './src/context/CartContext';
 import { StoreProvider } from './src/context/StoreContext';
 import { ThemeProvider, useAppTheme } from './src/context/ThemeContext';
 import { RootNavigator } from './src/navigation/RootNavigator';
-import { checkForOtaUpdate } from './src/ota';
+import { watchForOtaUpdates } from './src/ota';
 
 function ThemedApp() {
   const { colors } = useAppTheme();
@@ -20,9 +20,7 @@ function ThemedApp() {
 }
 
 function App() {
-  useEffect(() => {
-    void checkForOtaUpdate();
-  }, []);
+  useEffect(watchForOtaUpdates, []);
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

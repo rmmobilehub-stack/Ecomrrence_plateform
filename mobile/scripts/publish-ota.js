@@ -52,15 +52,15 @@ if (fs.existsSync(manifestPath)) {
   try {
     manifest = { ...manifest, ...JSON.parse(fs.readFileSync(manifestPath, 'utf8')) };
   } catch (error) {
-    console.warn('Could not parse existing manifest, starting fresh.', error);
+    throw new Error('Cannot read OTA manifest. Refusing to overwrite published versions.', { cause: error });
   }
 }
 
 function nextVersion(platformKey) {
   if (versionOverride != null) {
     const parsed = Number(versionOverride);
-    if (!Number.isFinite(parsed) || parsed < 1) {
-      console.error('--version must be a positive number');
+    if (!Number.isSafeInteger(parsed) || parsed <= (manifest[platformKey]?.version || 0)) {
+      console.error('--version must be an integer above the published version');
       process.exit(1);
     }
     return parsed;
@@ -101,7 +101,7 @@ function buildAndZip(platformKey) {
 
   const zipName = `${platformKey}-v${version}.zip`;
   const zipPath = path.join(publicOta, zipName);
-  if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
+  if (fs.existsSync(zipPath)) throw new Error(`Refusing to overwrite ${zipName}`);
 
   execSync(`zip -r "${zipPath}" output`, {
     cwd: outDir,
