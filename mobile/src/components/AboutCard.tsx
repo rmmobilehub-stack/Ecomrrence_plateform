@@ -53,8 +53,7 @@ export function AboutCard({ onShop, onRepair }: { onShop: () => void; onRepair: 
   return <View style={styles.card}>
     <Image source={image ? { uri: image } : aboutHeroFallback} style={styles.photo} resizeMode="cover" />
     <Text style={styles.label}>About {name}</Text>
-    <Text style={styles.title}>{store?.aboutTitle || `Meet ${name}.`}</Text>
-    <Text style={styles.description} numberOfLines={3}>{store?.aboutDescription || store?.description || 'Accessories, phone check and doorstep repair.'}</Text>
+    <Text style={styles.title} numberOfLines={2}>{store?.aboutTitle || `Meet ${name}.`}</Text>
     <View style={styles.actions}>
       <Pressable accessibilityRole="button" onPress={onShop} style={styles.link}><Text style={styles.text}>Shop accessories →</Text></Pressable>
       <Pressable accessibilityRole="button" onPress={onRepair} style={styles.link}><Text style={styles.text}>Book repair →</Text></Pressable>
@@ -75,11 +74,10 @@ export function AboutCard({ onShop, onRepair }: { onShop: () => void; onRepair: 
 }
 
 const styles = StyleSheet.create({
-  card: { minHeight: 290, backgroundColor: '#061D34', padding: 18, borderRadius: 20, overflow: 'hidden', gap: 8 },
-  photo: { ...StyleSheet.absoluteFill, width: '100%', height: '100%', opacity: 0.34 },
+  card: { minHeight: 280, backgroundColor: '#061D34', padding: 18, borderRadius: 20, overflow: 'hidden', gap: 8 },
+  photo: { ...StyleSheet.absoluteFill, width: '100%', height: '100%', opacity: 0.5 },
   label: { color: '#87EAFF', fontWeight: '800', fontSize: 12, textTransform: 'uppercase', letterSpacing: 1 },
   title: { color: '#FFFFFF', fontSize: 23, lineHeight: 27, fontWeight: '800' },
-  description: { color: '#DCEBF7', fontSize: 14, lineHeight: 20 },
   actions: { flexDirection: 'row', columnGap: 16, flexWrap: 'wrap' },
   link: { minHeight: 44, justifyContent: 'center' },
   text: { color: 'white', fontWeight: '700', fontSize: 13 },
