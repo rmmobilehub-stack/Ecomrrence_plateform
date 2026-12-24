@@ -51,8 +51,8 @@ const JOURNEY: (JourneyItem & { icon: string })[] = [
 ];
 
 const services = [
-  { title: 'Phone condition score', action: 'Check my phone', screen: 'HealthCheck', art: require('../assets/feature-score.jpg') },
-  { title: 'Doorstep iPhone repair', action: 'Book a repair', screen: 'Repairs', art: require('../assets/feature-repair.jpg') },
+  { title: 'Phone condition score', description: 'Check your iPhone condition before you buy or sell.', action: 'Check my phone', screen: 'HealthCheck', art: require('../assets/feature-score.jpg') },
+  { title: 'Doorstep iPhone repair', description: 'Book a technician to repair your iPhone at home.', action: 'Book a repair', screen: 'Repairs', art: require('../assets/feature-repair.jpg') },
 ] as const;
 
 export function HomeScreen() {
@@ -79,10 +79,10 @@ export function HomeScreen() {
   const heroTitle = store?.heroTitle || 'Protection and power for every iPhone.';
   const ctaLabel = store?.heroCtaLabel || 'Shop accessories';
   const slides = [
-    { title: heroTitle, action: ctaLabel, screen: 'Shop', art: heroArt },
+    { title: heroTitle, description: store?.description || 'Protection, chargers and accessories for your everyday iPhone setup.', action: ctaLabel, screen: 'Shop', art: heroArt },
     ...services,
-    { title: 'Power up with USB-C.', action: 'Shop chargers', screen: 'Shop', art: require('../assets/hero-adapter.jpg') },
-    { title: 'Charge without the clutter.', action: 'Explore charging', screen: 'Shop', art: require('../assets/hero-wireless.jpg') },
+    { title: 'Power up with USB-C.', description: 'Compact charging power with the right cable for your iPhone.', action: 'Shop chargers', screen: 'Shop', art: require('../assets/hero-adapter.jpg') },
+    { title: 'Charge without the clutter.', description: 'Keep your iPhone ready with a clean magnetic charging setup.', action: 'Explore charging', screen: 'Shop', art: require('../assets/hero-wireless.jpg') },
   ] as const;
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -133,6 +133,9 @@ export function HomeScreen() {
             <ImageBackground source={slide.art} style={styles.heroImage} resizeMode="cover" imageStyle={styles.heroImageArtwork} />
             <View style={styles.heroShade} />
             <View style={styles.heroCopy}>
+              <Text style={styles.heroLabel}>{store?.name || 'RM Mobile Hub'}</Text>
+              <Text style={styles.heroTitle} numberOfLines={2}>{slide.title}</Text>
+              <Text style={styles.heroDescription} numberOfLines={2}>{slide.description}</Text>
               <Pressable accessibilityRole="button" onPress={() => navigation.navigate(slide.screen)} style={[styles.primaryBtn, styles.heroButton, { backgroundColor: colors.accent }]}>
                 <Text style={[styles.primaryText, styles.heroButtonText]}>{slide.action} →</Text>
               </Pressable>
@@ -314,13 +317,15 @@ const styles = StyleSheet.create({
   scroll: { paddingBottom: 120 },
   // Keep every slide at one predictable mobile height; the old minHeight let
   // absolute artwork stretch into a very tall cropped banner on some devices.
-  hero: { marginHorizontal: 16, aspectRatio: 2.2, borderRadius: 22, overflow: 'hidden', backgroundColor: '#061D34', position: 'relative' },
+  hero: { marginHorizontal: 16, height: 250, borderRadius: 22, overflow: 'hidden', backgroundColor: '#061D34', position: 'relative' },
   heroImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%', backgroundColor: '#061D34' },
   heroImageArtwork: { resizeMode: 'cover' },
   heroShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(4, 22, 43, 0.54)' },
-  heroCopy: { position: 'absolute', right: 14, bottom: 14, alignItems: 'flex-end' },
-  heroButton: { paddingVertical: 9, paddingHorizontal: 14, borderRadius: 20 },
-  heroButtonText: { fontSize: 13 },
+  heroCopy: { position: 'absolute', right: 120, bottom: 18, left: 16, alignItems: 'flex-start', gap: 3 },
+  heroTitle: { color: '#FFFFFF', fontSize: 20, fontWeight: '800', lineHeight: 24 },
+  heroDescription: { color: '#E7F5FF', fontSize: 11, lineHeight: 15, maxWidth: 210 },
+  heroButton: { marginTop: 5, paddingVertical: 8, paddingHorizontal: 13, borderRadius: 18 },
+  heroButtonText: { fontSize: 12 },
   heroLabel: { color: '#87EAFF', fontSize: 13, fontWeight: '700' },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingBottom: 8 },
   control: { flex: 1, maxWidth: 44, height: 44, alignItems: 'center', justifyContent: 'center' },

@@ -1,9 +1,9 @@
 {
   "android": {
-    "version": 15,
-    "url": "/mobile-ota/android-v15.zip",
-    "notes": "Compact hero banner matches service card size",
-    "publishedAt": "2026-12-24T16:41:23.245Z"
+    "version": 16,
+    "url": "/mobile-ota/android-v16.zip",
+    "notes": "Add compact web-style text and CTA to mobile hero banner",
+    "publishedAt": "2026-12-24T16:49:05.296Z"
   },
   "ios": {
     "version": 0,
