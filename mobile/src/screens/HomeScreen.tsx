@@ -81,7 +81,7 @@ export function HomeScreen() {
   const slides = [
     { title: heroTitle, description: store?.description || 'Protection, chargers and accessories for your everyday iPhone setup.', action: ctaLabel, screen: 'Shop', art: heroArt },
     ...services,
-    { title: 'Power up with USB-C.', description: 'Compact charging power with the right cable for your iPhone.', action: 'Shop chargers', screen: 'Shop', art: require('../assets/hero-adapter.jpg') },
+    { title: 'Power up with USB-C.', description: 'Compact charging for your iPhone.', action: 'Shop chargers', screen: 'Shop', art: require('../assets/hero-adapter.jpg') },
     { title: 'Charge without the clutter.', description: 'Keep your iPhone ready with a clean magnetic charging setup.', action: 'Explore charging', screen: 'Shop', art: require('../assets/hero-wireless.jpg') },
   ] as const;
   const [active, setActive] = useState(0);
@@ -321,10 +321,10 @@ const styles = StyleSheet.create({
   heroImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%', backgroundColor: '#061D34' },
   heroImageArtwork: { resizeMode: 'cover' },
   heroShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(4, 22, 43, 0.54)' },
-  heroCopy: { position: 'absolute', right: 120, bottom: 18, left: 16, alignItems: 'flex-start', gap: 3 },
+  heroCopy: { position: 'absolute', top: 10, right: 16, left: 16, alignItems: 'flex-start', gap: 1 },
   heroTitle: { color: '#FFFFFF', fontSize: 20, fontWeight: '800', lineHeight: 24 },
   heroDescription: { color: '#E7F5FF', fontSize: 11, lineHeight: 15, maxWidth: 210 },
-  heroButton: { marginTop: 5, paddingVertical: 8, paddingHorizontal: 13, borderRadius: 18 },
+  heroButton: { marginTop: 2, paddingVertical: 8, paddingHorizontal: 13, borderRadius: 18 },
   heroButtonText: { fontSize: 12 },
   heroLabel: { color: '#87EAFF', fontSize: 13, fontWeight: '700' },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingBottom: 8 },

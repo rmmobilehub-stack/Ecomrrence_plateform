@@ -1,9 +1,9 @@
 {
   "android": {
-    "version": 16,
-    "url": "/mobile-ota/android-v16.zip",
-    "notes": "Add compact web-style text and CTA to mobile hero banner",
-    "publishedAt": "2026-12-24T16:49:05.296Z"
+    "version": 17,
+    "url": "/mobile-ota/android-v17.zip",
+    "notes": "Compact hero description and spacing polish",
+    "publishedAt": "2026-12-24T17:08:03.002Z"
   },
   "ios": {
     "version": 0,
