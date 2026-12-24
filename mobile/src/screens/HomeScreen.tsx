@@ -321,7 +321,7 @@ const styles = StyleSheet.create({
   heroImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%', backgroundColor: '#061D34' },
   heroImageArtwork: { resizeMode: 'cover' },
   heroShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(4, 22, 43, 0.54)' },
-  heroCopy: { position: 'absolute', top: 10, right: 16, left: 16, alignItems: 'flex-start', gap: 1 },
+  heroCopy: { position: 'absolute', top: '50%', right: 16, left: 16, transform: [{ translateY: -54 }], alignItems: 'flex-start', gap: 1 },
   heroTitle: { color: '#FFFFFF', fontSize: 20, fontWeight: '800', lineHeight: 24 },
   heroDescription: { color: '#E7F5FF', fontSize: 11, lineHeight: 15, maxWidth: 210 },
   heroButton: { marginTop: 2, paddingVertical: 8, paddingHorizontal: 13, borderRadius: 18 },

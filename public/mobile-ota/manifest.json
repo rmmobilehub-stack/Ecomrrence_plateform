@@ -1,9 +1,9 @@
 {
   "android": {
-    "version": 17,
-    "url": "/mobile-ota/android-v17.zip",
-    "notes": "Compact hero description and spacing polish",
-    "publishedAt": "2026-12-24T17:08:03.002Z"
+    "version": 18,
+    "url": "/mobile-ota/android-v18.zip",
+    "notes": "Center hero copy layout",
+    "publishedAt": "2026-12-24T17:16:31.386Z"
   },
   "ios": {
     "version": 0,

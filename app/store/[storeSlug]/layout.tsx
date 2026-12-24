@@ -49,7 +49,7 @@ export async function generateMetadata({ params }: { params: { storeSlug: string
 export default async function StoreLayout({ children, params }: { children: React.ReactNode; params: { storeSlug: string } }) {
   const store = await getActiveStoreBySlug(params.storeSlug);
   if (!store) notFound();
-  const androidDownloadUrl = store.slug === defaultStoreSlug ? '/downloads/RMMobile-latest.apk?v=1.8-9' : undefined;
+  const androidDownloadUrl = store.slug === defaultStoreSlug ? '/downloads/RMMobile-latest.apk?v=1.9-10' : undefined;
   const homeHref = storefrontPath(store.slug);
   const productsHref = storefrontPath(store.slug, 'products');
   const repairHref = storefrontPath(store.slug, 'repair');
