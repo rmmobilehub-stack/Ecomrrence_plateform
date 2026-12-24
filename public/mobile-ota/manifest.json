@@ -1,9 +1,9 @@
 {
   "android": {
-    "version": 14,
-    "url": "/mobile-ota/android-v14.zip",
-    "notes": "Apply OTA immediately and restart Android after banner update",
-    "publishedAt": "2026-12-21T18:05:44.658Z"
+    "version": 15,
+    "url": "/mobile-ota/android-v15.zip",
+    "notes": "Compact hero banner matches service card size",
+    "publishedAt": "2026-12-24T16:41:23.245Z"
   },
   "ios": {
     "version": 0,

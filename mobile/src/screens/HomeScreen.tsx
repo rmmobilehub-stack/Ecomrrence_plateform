@@ -133,8 +133,8 @@ export function HomeScreen() {
             <ImageBackground source={slide.art} style={styles.heroImage} resizeMode="cover" imageStyle={styles.heroImageArtwork} />
             <View style={styles.heroShade} />
             <View style={styles.heroCopy}>
-              <Pressable accessibilityRole="button" onPress={() => navigation.navigate(slide.screen)} style={[styles.primaryBtn, { backgroundColor: colors.accent }]}>
-                <Text style={styles.primaryText}>{slide.action} →</Text>
+              <Pressable accessibilityRole="button" onPress={() => navigation.navigate(slide.screen)} style={[styles.primaryBtn, styles.heroButton, { backgroundColor: colors.accent }]}>
+                <Text style={[styles.primaryText, styles.heroButtonText]}>{slide.action} →</Text>
               </Pressable>
             </View>
             <View style={styles.controls}>
@@ -314,11 +314,13 @@ const styles = StyleSheet.create({
   scroll: { paddingBottom: 120 },
   // Keep every slide at one predictable mobile height; the old minHeight let
   // absolute artwork stretch into a very tall cropped banner on some devices.
-  hero: { marginHorizontal: 16, height: 380, borderRadius: 22, overflow: 'hidden', backgroundColor: '#061D34', position: 'relative' },
+  hero: { marginHorizontal: 16, aspectRatio: 2.2, borderRadius: 22, overflow: 'hidden', backgroundColor: '#061D34', position: 'relative' },
   heroImage: { ...StyleSheet.absoluteFillObject, width: '100%', height: '100%', backgroundColor: '#061D34' },
   heroImageArtwork: { resizeMode: 'cover' },
   heroShade: { ...StyleSheet.absoluteFillObject, backgroundColor: 'rgba(4, 22, 43, 0.54)' },
-  heroCopy: { position: 'absolute', right: 18, bottom: 58, alignItems: 'flex-end' },
+  heroCopy: { position: 'absolute', right: 14, bottom: 14, alignItems: 'flex-end' },
+  heroButton: { paddingVertical: 9, paddingHorizontal: 14, borderRadius: 20 },
+  heroButtonText: { fontSize: 13 },
   heroLabel: { color: '#87EAFF', fontSize: 13, fontWeight: '700' },
   controls: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingBottom: 8 },
   control: { flex: 1, maxWidth: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
